@@ -515,9 +515,20 @@ if (perfil.funcao === 'supervisor') {
     botao.textContent = 'Salvar funcionário';
 
     if (error) {
-      alert('Erro ao cadastrar funcionário: ' + error.message);
-      return;
-    }
+  let detalhe = error.message;
+
+  try {
+    const respostaErro = await error.context.json();
+    detalhe = respostaErro.mensagem ||
+              respostaErro.error ||
+              JSON.stringify(respostaErro);
+  } catch (e) {
+    detalhe = error.message;
+  }
+
+  alert('Erro ao cadastrar funcionário: ' + detalhe);
+  return;
+  }
 
     if (!data || !data.sucesso) {
       alert(data?.mensagem || 'Não foi possível cadastrar.');
