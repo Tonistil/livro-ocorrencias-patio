@@ -434,11 +434,12 @@ if (perfil.funcao === 'supervisor') {
   perfil.funcao === 'sindico'
 ) {
   selectCargo.innerHTML = `
-    <option value="porteiro">Porteiro</option>
-    <option value="supervisor">Supervisor</option>
-    <option value="sindico">Síndico</option>
-    <option value="admin">Administrador</option>
-  `;
+  <option value="porteiro">Porteiro</option>
+  <option value="vigia">Vigia</option>
+  <option value="supervisor">Supervisor</option>
+  <option value="sindico">Síndico</option>
+  <option value="admin">Administrador</option>
+`;
 } else {
   selectCargo.innerHTML = '<option value="">Sem autorização</option>';
   alert('Seu cargo não possui autorização para cadastrar funcionários.');
