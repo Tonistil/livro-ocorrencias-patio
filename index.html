@@ -382,6 +382,12 @@ async function mostrarListaFuncionarios() {
     <select id="plantaoNovoFuncionario">
       <option value="">Carregando plantões...</option>
     </select>
+    <label>Turno</label>
+<select id="turnoNovoFuncionario">
+  <option value="">Selecione o turno</option>
+  <option value="Diurno">Diurno</option>
+  <option value="Noturno">Noturno</option>
+</select>
 
     <button id="salvarNovoFuncionario">Salvar funcionário</button>
     <button id="voltarCadastroFuncionario">Voltar</button>
@@ -419,8 +425,11 @@ if (erroPerfil || !perfil) {
 selectCargo.innerHTML = '';
 
 if (perfil.funcao === 'supervisor') {
-  selectCargo.innerHTML = '<option value="porteiro">Porteiro</option>';
-} else if (
+  selectCargo.innerHTML = `
+    <option value="porteiro">Porteiro</option>
+    <option value="vigia">Vigia</option>
+  `;
+    } else if (
   perfil.funcao === 'admin' ||
   perfil.funcao === 'sindico'
 ) {
@@ -477,10 +486,11 @@ if (perfil.funcao === 'supervisor') {
     const senha = document.getElementById('senhaNovoFuncionario').value;
     const funcao = document.getElementById('cargoNovoFuncionario').value;
     const plantao_id = document.getElementById('plantaoNovoFuncionario').value;
+    const turno = document.getElementById('turnoNovoFuncionario').value;
 
-    if (!nome || !matricula || !senha || !funcao || !plantao_id) {
-      alert('Preencha todos os campos.');
-      return;
+    if (!nome || !matricula || !senha || !funcao || !plantao_id || !turno) {
+  alert('Preencha todos os campos, incluindo o turno.');
+  return;
     }
 
     botao.disabled = true;
@@ -489,13 +499,14 @@ if (perfil.funcao === 'supervisor') {
     const { data, error } = await supabase.functions.invoke(
       'cadastrar-funcionario',
       {
-        body: {
-          nome,
-          matricula,
-          senha,
-          funcao,
-          plantao_id
-        }
+  body: {
+  nome,
+  matricula,
+  senha,
+  funcao,
+  plantao_id,
+  turno
+      }
       }
     );
 
