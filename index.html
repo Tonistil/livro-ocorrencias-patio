@@ -151,7 +151,7 @@ async function mostrarPainel() {
   const { data: perfil, error: erroPerfil } = await supabase
     .from('perfis')
     .select('funcao, ativo')
-    .eq('id', user.id)
+    .eq('auth_user_id', user.id)
     .maybeSingle();
 
   if (erroPerfil || !perfil || !perfil.ativo) {
@@ -562,6 +562,164 @@ async function mostrarMateriaisCarga(setor) {
     .addEventListener('click', mostrarPainel);
 
   carregarMateriais();
+    }
+ 
+async function registrarOcorrenciaSetor(setor) {
+  const tela = document.querySelector('.login');
+
+  tela.innerHTML = `
+    <div class="logo">PJ</div>
+    <h1>Registrar ocorrência</h1>
+    <div class="subtitulo">${setor}</div>
+
+    <label for="descricaoSetor">
+      Descreva o que aconteceu:
+    </label>
+
+    <textarea
+      id="descricaoSetor"
+      rows="7"
+      placeholder="Digite aqui a descrição da ocorrência..."
+      style="width:100%; padding:12px; margin:10px 0;"
+    ></textarea>
+
+    <button id="salvarOcorrenciaSetor">
+      Salvar ocorrência
+    </button>
+
+    <button id="voltarPainelSetor">
+      Voltar ao painel
+    </button>
+  `;
+
+  document.getElementById('salvarOcorrenciaSetor')
+    .addEventListener('click', async () => {
+      const descricao = document
+        .getElementById('descricaoSetor')
+        .value.trim();
+
+      if (!descricao) {
+        alert('Escreva a descrição da ocorrência.');
+        return;
+      }
+
+      const botao = document.getElementById(
+        'salvarOcorrenciaSetor'
+      );
+
+      botao.disabled = true;
+      botao.textContent = 'Salvando...';
+
+      const { data, error } = await supabase.rpc(
+        'registrar_ocorrencia_setor',
+        {
+          p_descricao: descricao,
+          p_area: setor
+        }
+      );
+
+      if (error) {
+        console.error(error);
+        alert('Erro ao registrar ocorrência: ' + error.message);
+        botao.disabled = false;
+        botao.textContent = 'Salvar ocorrência';
+        return;
+      }
+
+      alert('Ocorrência registrada com sucesso!');
+
+      mostrarPainel();
+    });
+
+  document.getElementById('voltarPainelSetor')
+    .addEventListener('click', mostrarPainel);
+    }
+    
+async function consultarOcorrenciasSetor(setor) {
+  const tela = document.querySelector('.login');
+
+  tela.innerHTML = `
+    <div class="logo">PJ</div>
+    <h1>Consultar ocorrências</h1>
+    <div class="subtitulo">${setor}</div>
+
+    <div id="listaOcorrenciasSetor">
+      Carregando ocorrências...
+    </div>
+
+    <button id="voltarPainelSetor">
+      Voltar ao painel
+    </button>
+  `;
+
+  const lista = document.getElementById(
+    'listaOcorrenciasSetor'
+  );
+
+  const { data, error } = await supabase
+    .from('ocorrencias')
+    .select(`
+      id,
+      descricao,
+      nome_funcionario,
+      turno,
+      area,
+      data_registro,
+      created_at,
+      plantao_id,
+      plantoes (nome)
+    `)
+    .in(
+  'area',
+  setor === 'Supervisão'
+    ? ['Portaria', 'Vigilância', 'Supervisão']
+    : [setor]
+)
+    .order('data_registro', { ascending: false })
+    .limit(500);
+
+  if (error) {
+    console.error(error);
+    lista.innerHTML =
+      '<p>Erro ao consultar ocorrências.</p>';
+  } else if (!data || data.length === 0) {
+    lista.innerHTML =
+      '<p>Nenhuma ocorrência registrada neste setor.</p>';
+  } else {
+    lista.innerHTML = data.map(item => {
+      const dataHora = new Date(
+        item.data_registro || item.created_at
+      ).toLocaleString('pt-BR', {
+        timeZone: 'America/Bahia'
+      });
+
+      return `
+        <div style="
+          border:1px solid #ccc;
+          border-radius:8px;
+          padding:12px;
+          margin:10px 0;
+        ">
+          <strong>${item.nome_funcionario || 'Funcionário não identificado'}</strong>
+          <p>Setor: ${item.area || ''}</p>
+          <p>Plantão: ${item.plantoes?.nome || 'Não identificado'}</p>
+          <p>Turno: ${item.turno || 'Não informado'}</p>
+          <p>Data e horário: ${dataHora}</p>
+          <p><strong>Descrição:</strong></p>
+          <p>${String(item.descricao || '').replace(/[&<>"']/g, c => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+          })[c])}</p>
+        </div>
+      `;
+    }).join('');
+  }
+
+  document.getElementById('voltarPainelSetor')
+    .addEventListener('click', mostrarPainel);
     }
     
 
