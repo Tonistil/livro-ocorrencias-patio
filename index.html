@@ -311,22 +311,109 @@ async function mostrarListaFuncionarios() {
       return;
     }
 
+    
     let corpo = { acao, usuario_id };
 
     if (acao === 'editar') {
-      const nome = prompt('Nome completo:', funcionario.nome);
+      const nome = prompt(
+        'Nome completo:',
+        funcionario.nome || ''
+      );
       if (nome === null) return;
 
-      const matricula = prompt('Matrícula:', funcionario.matricula);
+      const matricula = prompt(
+        'Matrícula:',
+        funcionario.matricula || ''
+      );
       if (matricula === null) return;
+
+      // Carregar plantões disponíveis
+      const { data: dadosPlantoes, error: erroPlantoes } =
+        await supabase.functions.invoke(
+          'listar-plantoes-cadastro'
+        );
+
+      if (
+        erroPlantoes ||
+        !dadosPlantoes?.sucesso ||
+        !Array.isArray(dadosPlantoes.plantoes)
+      ) {
+        alert(
+          dadosPlantoes?.mensagem ||
+          erroPlantoes?.message ||
+          'Não foi possível carregar os plantões.'
+        );
+        return;
+      }
+
+      const plantoes = dadosPlantoes.plantoes;
+
+      if (plantoes.length === 0) {
+        alert('Nenhum plantão disponível.');
+        return;
+      }
+
+      const plantaoAtual = (funcionario.plantoes || [])
+        .find(p => p.vinculo_ativo);
+
+      const opcoesPlantao = plantoes
+        .map((p, i) =>
+          `${i + 1} - ${p.nome || 'Plantão ' + p.numero}`
+        )
+        .join('\n');
+
+      const escolha = prompt(
+        'Digite o número do plantão:\n\n' +
+        opcoesPlantao,
+        String(
+          Math.max(
+            1,
+            plantoes.findIndex(p => p.id === plantaoAtual?.id) + 1
+          )
+        )
+      );
+
+      if (escolha === null) return;
+
+      const indicePlantao = Number(escolha) - 1;
+
+      if (
+        !Number.isInteger(indicePlantao) ||
+        indicePlantao < 0 ||
+        indicePlantao >= plantoes.length
+      ) {
+        alert('Selecione um número de plantão válido.');
+        return;
+      }
+
+      const plantao_id = plantoes[indicePlantao].id;
+
+      const turno = prompt(
+        'Turno (Diurno ou Noturno):',
+        funcionario.turno || ''
+      );
+
+      if (turno === null) return;
+
+      const turnoFormatado = turno.trim();
+
+      if (
+        !nome.trim() ||
+        !matricula.trim() ||
+        !['Diurno', 'Noturno'].includes(turnoFormatado)
+      ) {
+        alert(
+          'Confira o nome, a matrícula e o turno. ' +
+          'O turno deve ser Diurno ou Noturno.'
+        );
+        return;
+      }
 
       corpo.nome = nome.trim();
       corpo.matricula = matricula.trim();
+      corpo.plantao_id = plantao_id;
+      corpo.turno = turnoFormatado;
 
-      if (!corpo.nome || !corpo.matricula) {
-        alert('Preencha o nome e a matrícula.');
-        return;
-      }
     } else {
       const mensagens = {
         bloquear: 'Deseja bloquear este funcionário?',
