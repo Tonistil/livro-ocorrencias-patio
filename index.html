@@ -133,12 +133,9 @@ document.getElementById('loginForm').addEventListener('submit', async function(e
 });
   
 
-
-
 async function mostrarPainel() {
   const tela = document.querySelector('.login');
 
-  // Identificar o usuário autenticado
   const { data: { user }, error: erroLogin } =
     await supabase.auth.getUser();
 
@@ -147,30 +144,10 @@ async function mostrarPainel() {
     return;
   }
 
-  // Consultar o perfil
   const { data: perfil, error: erroPerfil } = await supabase
     .from('perfis')
     .select('funcao, ativo')
     .eq('auth_user_id', user.id)
-    .maybeSingle();
-
-  if (erroPerfil || !perfil || !perfil.ativo) {
-
-async function mostrarPainel() {
-  const tela = document.querySelector('.login');
-
-  const { data: { user }, error: erroLogin } =
-    await supabase.auth.getUser();
-
-  if (erroLogin || !user) {
-    alert('Sessão não encontrada. Faça login novamente.');
-    return;
-  }
-
-  const { data: perfil, error: erroPerfil } = await supabase
-    .from('perfis')
-    .select('funcao, ativo')
-    .eq('id', user.id)
     .maybeSingle();
 
   if (erroPerfil || !perfil || !perfil.ativo) {
