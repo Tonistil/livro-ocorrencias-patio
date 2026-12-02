@@ -155,25 +155,53 @@ async function mostrarPainel() {
     .maybeSingle();
 
   if (erroPerfil || !perfil || !perfil.ativo) {
+
+async function mostrarPainel() {
+  const tela = document.querySelector('.login');
+
+  const { data: { user }, error: erroLogin } =
+    await supabase.auth.getUser();
+
+  if (erroLogin || !user) {
+    alert('Sessão não encontrada. Faça login novamente.');
+    return;
+  }
+
+  const { data: perfil, error: erroPerfil } = await supabase
+    .from('perfis')
+    .select('funcao, ativo')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  if (erroPerfil || !perfil || !perfil.ativo) {
     alert('Não foi possível validar seu perfil de acesso.');
     return;
   }
 
   const funcao = String(perfil.funcao || '').toLowerCase();
 
-  // Verificar autorização administrativa
-  let acessoAdministrativo = ['admin', 'sindico'].includes(funcao);
+  let acessoAdministrativo =
+    ['admin', 'sindico'].includes(funcao);
 
   if (funcao === 'supervisor') {
-  const { data: resultado, error: erroAutorizacao } =
-    await supabase.functions.invoke(
-      'listar-funcionarios-administracao'
-    );
+    const { data: resultado, error: erroAutorizacao } =
+      await supabase.functions.invoke(
+        'listar-funcionarios-administracao'
+      );
 
-  acessoAdministrativo =
-    !erroAutorizacao &&
-    resultado?.sucesso === true;
+    acessoAdministrativo =
+      !erroAutorizacao &&
+      resultado?.sucesso === true;
   }
+
+  const mostrarPortaria =
+    ['porteiro', 'admin', 'sindico', 'supervisor'].includes(funcao);
+
+  const mostrarVigia =
+    ['vigia', 'admin', 'sindico', 'supervisor'].includes(funcao);
+
+  const mostrarSupervisor =
+    ['supervisor', 'admin', 'sindico'].includes(funcao);
 
   tela.innerHTML = `
     <div class="logo">PJ</div>
@@ -182,25 +210,75 @@ async function mostrarPainel() {
 
     <p>Bem-vindo ao sistema!</p>
 
-    <div style="
-      border: 1px solid #ccc;
-      border-radius: 10px;
-      padding: 15px;
-      margin: 15px 0;
-    ">
-      <h2>Painel da Portaria</h2>
-      <p>Rotinas operacionais da portaria.</p>
+    ${mostrarPortaria ? `
+      <div style="
+        border: 1px solid #ccc;
+        border-radius: 10px;
+        padding: 15px;
+        margin: 15px 0;
+      ">
+        <h2>Painel da Portaria</h2>
+        <p>Rotinas operacionais da portaria.</p>
 
-      <button id="registrar">Registrar ocorrência</button>
-      <button id="consultar">Consultar ocorrências</button>
-      <button id="conferirMateriais">Conferir materiais</button>
-      <button id="historicoMateriais">
-        Histórico de conferências
-      </button>
-      <button onclick="alert('Módulo em construção')">
-        Compartilhar informações
-      </button>
-    </div>
+        <button id="registrar">Registrar ocorrência</button>
+        <button id="consultar">Consultar ocorrências</button>
+        <button id="conferirMateriais">Conferir materiais</button>
+        <button id="historicoMateriais">
+          Histórico de conferências
+        </button>
+        <button onclick="alert('Módulo em construção')">
+          Compartilhar informações
+        </button>
+      </div>
+    ` : ''}
+
+    ${mostrarVigia ? `
+      <div style="
+        border: 1px solid #ccc;
+        border-radius: 10px;
+        padding: 15px;
+        margin: 15px 0;
+      ">
+        <h2>Painel do Vigia</h2>
+        <p>Rotinas operacionais da Vigilância.</p>
+
+        <button id="registrarVigia">
+          Registrar ocorrência
+        </button>
+
+        <button id="consultarVigia">
+          Consultar ocorrências
+        </button>
+
+        <button id="materiaisVigia">
+          Minha carga de materiais
+        </button>
+      </div>
+    ` : ''}
+
+    ${mostrarSupervisor ? `
+      <div style="
+        border: 1px solid #ccc;
+        border-radius: 10px;
+        padding: 15px;
+        margin: 15px 0;
+      ">
+        <h2>Painel do Supervisor</h2>
+        <p>Rotinas operacionais da Supervisão.</p>
+
+        <button id="registrarSupervisor">
+          Registrar ocorrência
+        </button>
+
+        <button id="consultarSupervisor">
+          Consultar ocorrências
+        </button>
+
+        <button id="materiaisSupervisor">
+          Minha carga de materiais
+        </button>
+      </div>
+    ` : ''}
 
     ${acessoAdministrativo ? `
       <div style="
@@ -221,17 +299,53 @@ async function mostrarPainel() {
     <button id="sair">Sair do sistema</button>
   `;
 
-  document.getElementById('registrar')
-    .addEventListener('click', mostrarFormulario);
+  if (mostrarPortaria) {
+    document.getElementById('registrar')
+      .addEventListener('click', mostrarFormulario);
 
-  document.getElementById('consultar')
-    .addEventListener('click', consultarOcorrencias);
+    document.getElementById('consultar')
+      .addEventListener('click', consultarOcorrencias);
 
-  document.getElementById('conferirMateriais')
-    .addEventListener('click', mostrarMateriais);
+    document.getElementById('conferirMateriais')
+      .addEventListener('click', mostrarMateriais);
 
-  document.getElementById('historicoMateriais')
-    .addEventListener('click', consultarHistoricoMateriais);
+    document.getElementById('historicoMateriais')
+      .addEventListener('click', consultarHistoricoMateriais);
+  }
+
+  if (mostrarVigia) {
+    document.getElementById('registrarVigia')
+      .addEventListener('click', () =>
+        registrarOcorrenciaSetor('Vigilância')
+      );
+
+    document.getElementById('consultarVigia')
+      .addEventListener('click', () =>
+        consultarOcorrenciasSetor('Vigilância')
+      );
+
+    document.getElementById('materiaisVigia')
+      .addEventListener('click', () =>
+        mostrarMateriaisCarga('Vigilância')
+      );
+  }
+
+  if (mostrarSupervisor) {
+    document.getElementById('registrarSupervisor')
+      .addEventListener('click', () =>
+        registrarOcorrenciaSetor('Supervisão')
+      );
+
+    document.getElementById('consultarSupervisor')
+      .addEventListener('click', () =>
+        consultarOcorrenciasSetor('Supervisão')
+      );
+
+    document.getElementById('materiaisSupervisor')
+      .addEventListener('click', () =>
+        mostrarMateriaisCarga('Supervisão')
+      );
+  }
 
   if (acessoAdministrativo) {
     document.getElementById('administracaoUsuarios')
@@ -244,6 +358,212 @@ async function mostrarPainel() {
       location.reload();
     });
 }
+
+async function mostrarMateriaisCarga(setor) {
+  const tela = document.querySelector('.login');
+
+  tela.innerHTML = `
+    <div class="logo">PJ</div>
+    <h1>Minha carga de materiais</h1>
+    <div class="subtitulo">${setor}</div>
+
+    <label>Nome do material:</label>
+    <input id="nomeMaterialCarga" type="text"
+      placeholder="Digite o material">
+
+    <label>Quantidade:</label>
+    <input id="quantidadeMaterialCarga" type="number"
+      min="1" value="1">
+
+    <label>Observação:</label>
+    <textarea id="observacaoMaterialCarga"
+      placeholder="Observações (opcional)"></textarea>
+
+    <button id="salvarMaterialCarga">
+      Cadastrar material
+    </button>
+
+    <h2>Materiais cadastrados</h2>
+    <div id="listaMateriaisCarga">Carregando...</div>
+
+    <button id="voltarPainelCarga">Voltar ao painel</button>
+  `;
+
+  const lista = document.getElementById('listaMateriaisCarga');
+
+  function escaparHTML(valor) {
+    return String(valor ?? '').replace(/[&<>"']/g, caractere => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    })[caractere]);
+  }
+
+  async function carregarMateriais() {
+    lista.innerHTML = 'Carregando materiais...';
+
+    const { data, error } = await supabase.rpc(
+      'listar_materiais_carga'
+    );
+
+    if (error) {
+      console.error(error);
+      lista.innerHTML = 'Erro ao consultar os materiais.';
+      return;
+    }
+
+    if (!data || data.length === 0) {
+      lista.innerHTML = '<p>Nenhum material cadastrado.</p>';
+      return;
+    }
+
+    lista.innerHTML = data.map(material => `
+      <div style="
+        border:1px solid #ccc;
+        border-radius:8px;
+        padding:12px;
+        margin:10px 0;
+      ">
+        <strong>${escaparHTML(material.nome)}</strong>
+        <p>Quantidade: ${material.quantidade}</p>
+        <p>Observação: ${escaparHTML(material.observacao || 'Nenhuma')}</p>
+
+        <button class="editarCarga"
+          data-id="${escaparHTML(material.id)}"
+          data-quantidade="${material.quantidade}"
+          data-observacao="${escaparHTML(material.observacao || '')}">
+          Alterar
+        </button>
+
+        <button class="excluirCarga"
+          data-id="${escaparHTML(material.id)}">
+          Excluir
+        </button>
+      </div>
+    `).join('');
+
+    lista.querySelectorAll('.editarCarga').forEach(botao => {
+      botao.addEventListener('click', async () => {
+        const quantidade = prompt(
+          'Informe a nova quantidade:',
+          botao.dataset.quantidade
+        );
+
+        if (quantidade === null) return;
+
+        const observacao = prompt(
+          'Informe a observação:',
+          botao.dataset.observacao
+        );
+
+        if (observacao === null) return;
+
+        const novaQuantidade = Number(quantidade);
+
+        if (!Number.isInteger(novaQuantidade) || novaQuantidade < 1) {
+          alert('Informe uma quantidade válida.');
+          return;
+        }
+
+        const { data, error } = await supabase.rpc(
+          'atualizar_material_carga',
+          {
+            p_id: botao.dataset.id,
+            p_quantidade: novaQuantidade,
+            p_observacao: observacao
+          }
+        );
+
+        if (error || data !== true) {
+          alert('Não foi possível alterar o material.');
+          console.error(error);
+          return;
+        }
+
+        alert('Material atualizado com sucesso!');
+        carregarMateriais();
+      });
+    });
+
+    lista.querySelectorAll('.excluirCarga').forEach(botao => {
+      botao.addEventListener('click', async () => {
+        if (!confirm('Deseja excluir este material da sua lista?')) {
+          return;
+        }
+
+        const { data, error } = await supabase.rpc(
+          'excluir_material_carga',
+          { p_id: botao.dataset.id }
+        );
+
+        if (error || data !== true) {
+          alert('Não foi possível excluir o material.');
+          console.error(error);
+          return;
+        }
+
+        alert('Material excluído com sucesso!');
+        carregarMateriais();
+      });
+    });
+  }
+
+  document.getElementById('salvarMaterialCarga')
+    .addEventListener('click', async () => {
+      const nome = document.getElementById('nomeMaterialCarga')
+        .value.trim();
+
+      const quantidade = Number(
+        document.getElementById('quantidadeMaterialCarga').value
+      );
+
+      const observacao = document.getElementById(
+        'observacaoMaterialCarga'
+      ).value.trim();
+
+      if (!nome) {
+        alert('Digite o nome do material.');
+        return;
+      }
+
+      if (!Number.isInteger(quantidade) || quantidade < 1) {
+        alert('Informe uma quantidade válida.');
+        return;
+      }
+
+      const { error } = await supabase.rpc(
+        'cadastrar_material_carga',
+        {
+          p_nome: nome,
+          p_quantidade: quantidade,
+          p_observacao: observacao,
+          p_setor: setor
+        }
+      );
+
+      if (error) {
+        console.error(error);
+        alert('Erro ao cadastrar material: ' + error.message);
+        return;
+      }
+
+      alert('Material cadastrado com sucesso!');
+
+      document.getElementById('nomeMaterialCarga').value = '';
+      document.getElementById('quantidadeMaterialCarga').value = 1;
+      document.getElementById('observacaoMaterialCarga').value = '';
+
+      carregarMateriais();
+    });
+
+  document.getElementById('voltarPainelCarga')
+    .addEventListener('click', mostrarPainel);
+
+  carregarMateriais();
+    }
+    
 
     
 async function mostrarAdministracaoUsuarios() {
