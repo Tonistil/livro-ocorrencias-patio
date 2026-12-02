@@ -165,18 +165,14 @@ async function mostrarPainel() {
   let acessoAdministrativo = ['admin', 'sindico'].includes(funcao);
 
   if (funcao === 'supervisor') {
-    const { data: permissao, error: erroPermissao } =
-      await supabase
-        .from('permissoes_admin_plantao')
-        .select('id')
-        .eq('usuario_id', user.id)
-        .eq('autorizado', true)
-        .limit(1);
+  const { data: resultado, error: erroAutorizacao } =
+    await supabase.functions.invoke(
+      'listar-funcionarios-administracao'
+    );
 
-    acessoAdministrativo =
-      !erroPermissao &&
-      Array.isArray(permissao) &&
-      permissao.length > 0;
+  acessoAdministrativo =
+    !erroAutorizacao &&
+    resultado?.sucesso === true;
   }
 
   tela.innerHTML = `
