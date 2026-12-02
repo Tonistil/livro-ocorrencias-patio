@@ -134,34 +134,121 @@ document.getElementById('loginForm').addEventListener('submit', async function(e
   
 
 
-function mostrarPainel() {
-  document.querySelector('.login').innerHTML = `
+
+async function mostrarPainel() {
+  const tela = document.querySelector('.login');
+
+  // Identificar o usuário autenticado
+  const { data: { user }, error: erroLogin } =
+    await supabase.auth.getUser();
+
+  if (erroLogin || !user) {
+    alert('Sessão não encontrada. Faça login novamente.');
+    return;
+  }
+
+  // Consultar o perfil
+  const { data: perfil, error: erroPerfil } = await supabase
+    .from('perfis')
+    .select('funcao, ativo')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  if (erroPerfil || !perfil || !perfil.ativo) {
+    alert('Não foi possível validar seu perfil de acesso.');
+    return;
+  }
+
+  const funcao = String(perfil.funcao || '').toLowerCase();
+
+  // Verificar autorização administrativa
+  let acessoAdministrativo = ['admin', 'sindico'].includes(funcao);
+
+  if (funcao === 'supervisor') {
+    const { data: permissao, error: erroPermissao } =
+      await supabase
+        .from('permissoes_admin_plantao')
+        .select('id')
+        .eq('usuario_id', user.id)
+        .eq('autorizado', true)
+        .limit(1);
+
+    acessoAdministrativo =
+      !erroPermissao &&
+      Array.isArray(permissao) &&
+      permissao.length > 0;
+  }
+
+  tela.innerHTML = `
     <div class="logo">PJ</div>
-    <h1>Painel do Funcionário</h1>
+    <h1>Livro de Ocorrências Digital</h1>
     <div class="subtitulo">Condomínio Pátio Jardins</div>
-    <p>Bem-vindo ao Livro de Ocorrências Digital!</p>
-    <button id="registrar">Registrar ocorrência</button>
-    <button id="consultar">Consultar ocorrências</button>
-    <button id="conferirMateriais">Conferir materiais</button>
-    <button id="historicoMateriais">Histórico de conferências</button>
-    <button onclick="alert('Módulo em construção')">Compartilhar informações</button>
-    <button id="administracaoUsuarios">
-  Administração de Usuários
-</button>
+
+    <p>Bem-vindo ao sistema!</p>
+
+    <div style="
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      padding: 15px;
+      margin: 15px 0;
+    ">
+      <h2>Painel da Portaria</h2>
+      <p>Rotinas operacionais da portaria.</p>
+
+      <button id="registrar">Registrar ocorrência</button>
+      <button id="consultar">Consultar ocorrências</button>
+      <button id="conferirMateriais">Conferir materiais</button>
+      <button id="historicoMateriais">
+        Histórico de conferências
+      </button>
+      <button onclick="alert('Módulo em construção')">
+        Compartilhar informações
+      </button>
+    </div>
+
+    ${acessoAdministrativo ? `
+      <div style="
+        border: 1px solid #ccc;
+        border-radius: 10px;
+        padding: 15px;
+        margin: 15px 0;
+      ">
+        <h2>Painel Administrativo</h2>
+        <p>Gerenciamento e controle administrativo.</p>
+
+        <button id="administracaoUsuarios">
+          Administração de Usuários
+        </button>
+      </div>
+    ` : ''}
+
     <button id="sair">Sair do sistema</button>
   `;
 
-  document.getElementById('registrar').addEventListener('click', mostrarFormulario);
-  document.getElementById('consultar').addEventListener('click', consultarOcorrencias);
-  document.getElementById('conferirMateriais').addEventListener('click', mostrarMateriais);
-  document.getElementById('historicoMateriais').addEventListener('click', consultarHistoricoMateriais);
-document.getElementById('administracaoUsuarios')
-  .addEventListener('click', mostrarAdministracaoUsuarios);
-  document.getElementById('sair').addEventListener('click', async () => {
-    await supabase.auth.signOut();
-    location.reload();
-  });
+  document.getElementById('registrar')
+    .addEventListener('click', mostrarFormulario);
+
+  document.getElementById('consultar')
+    .addEventListener('click', consultarOcorrencias);
+
+  document.getElementById('conferirMateriais')
+    .addEventListener('click', mostrarMateriais);
+
+  document.getElementById('historicoMateriais')
+    .addEventListener('click', consultarHistoricoMateriais);
+
+  if (acessoAdministrativo) {
+    document.getElementById('administracaoUsuarios')
+      .addEventListener('click', mostrarAdministracaoUsuarios);
+  }
+
+  document.getElementById('sair')
+    .addEventListener('click', async () => {
+      await supabase.auth.signOut();
+      location.reload();
+    });
 }
+
     
 async function mostrarAdministracaoUsuarios() {
   const tela = document.querySelector('.login');
