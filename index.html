@@ -247,9 +247,17 @@ async function mostrarPainel() {
           Registrar ocorrência
         </button>
 
-        <button id="consultarSupervisor">
-          Consultar ocorrências
-        </button>
+        <button id="consultarPortariaSupervisor">
+  Consultar ocorrências da Portaria
+</button>
+
+<button id="consultarVigiaSupervisor">
+  Consultar ocorrências da Vigilância
+</button>
+
+<button id="consultarSupervisor">
+  Consultar ocorrências da Supervisão
+</button>
 
         <button id="materiaisSupervisor">
           Minha carga de materiais
@@ -308,21 +316,31 @@ async function mostrarPainel() {
   }
 
   if (mostrarSupervisor) {
-    document.getElementById('registrarSupervisor')
-      .addEventListener('click', () =>
-        registrarOcorrenciaSetor('Supervisão')
-      );
+  document.getElementById('registrarSupervisor')
+    .addEventListener('click', () =>
+      registrarOcorrenciaSetor('Supervisão')
+    );
 
-    document.getElementById('consultarSupervisor')
-      .addEventListener('click', () =>
-        consultarOcorrenciasSetor('Supervisão')
-      );
+  document.getElementById('consultarPortariaSupervisor')
+    .addEventListener('click', () =>
+      consultarOcorrenciasSetor('Portaria')
+    );
 
-    document.getElementById('materiaisSupervisor')
-      .addEventListener('click', () =>
-        mostrarMateriaisCarga('Supervisão')
-      );
-  }
+  document.getElementById('consultarVigiaSupervisor')
+    .addEventListener('click', () =>
+      consultarOcorrenciasSetor('Vigilância')
+    );
+
+  document.getElementById('consultarSupervisor')
+    .addEventListener('click', () =>
+      consultarOcorrenciasSetor('Supervisão')
+    );
+
+  document.getElementById('materiaisSupervisor')
+    .addEventListener('click', () =>
+      mostrarMateriaisCarga('Supervisão')
+    );
+    }
 
   if (acessoAdministrativo) {
     document.getElementById('administracaoUsuarios')
@@ -646,12 +664,7 @@ async function consultarOcorrenciasSetor(setor) {
       plantao_id,
       plantoes (nome)
     `)
-    .in(
-  'area',
-  setor === 'Supervisão'
-    ? ['Portaria', 'Vigilância', 'Supervisão']
-    : [setor]
-)
+    .eq('area', setor)
     .order('data_registro', { ascending: false })
     .limit(500);
 
