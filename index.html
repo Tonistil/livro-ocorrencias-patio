@@ -920,7 +920,7 @@ async function mostrarMateriaisCarga(setor) {
         const novaQuantidade = Number(quantidade);
 
         if (!Number.isInteger(novaQuantidade) || novaQuantidade < 1) {
-          alert('Informe uma quantidade válida.');
+          notificarNexus('Informe uma quantidade válida.', 'atencao');
           return;
         }
 
@@ -934,12 +934,12 @@ async function mostrarMateriaisCarga(setor) {
         );
 
         if (error || data !== true) {
-          alert('Não foi possível alterar o material.');
+          notificarNexus('Não foi possível alterar o material.', 'erro');
           console.error(error);
           return;
         }
 
-        alert('Material atualizado com sucesso!');
+        notificarNexus('Material atualizado com sucesso!', 'sucesso');
         carregarMateriais();
       });
     });
@@ -956,12 +956,12 @@ async function mostrarMateriaisCarga(setor) {
         );
 
         if (error || data !== true) {
-          alert('Não foi possível excluir o material.');
+          notificarNexus('Não foi possível excluir o material.', 'erro');
           console.error(error);
           return;
         }
 
-        alert('Material excluído com sucesso!');
+        notificarNexus('Material excluído com sucesso!', 'sucesso');
         carregarMateriais();
       });
     });
@@ -981,12 +981,12 @@ async function mostrarMateriaisCarga(setor) {
       ).value.trim();
 
       if (!nome) {
-        alert('Digite o nome do material.');
+        notificarNexus('Digite o nome do material.', 'atencao');
         return;
       }
 
       if (!Number.isInteger(quantidade) || quantidade < 1) {
-        alert('Informe uma quantidade válida.');
+        notificarNexus('Informe uma quantidade válida.', 'atencao');
         return;
       }
 
@@ -1002,11 +1002,13 @@ async function mostrarMateriaisCarga(setor) {
 
       if (error) {
         console.error(error);
-        alert('Erro ao cadastrar material: ' + error.message);
+        notificarNexus(
+  'Erro ao cadastrar material: ' + error.message,
+  'erro');
         return;
       }
 
-      alert('Material cadastrado com sucesso!');
+      notificarNexus('Material cadastrado com sucesso!', 'sucesso');
 
       document.getElementById('nomeMaterialCarga').value = '';
       document.getElementById('quantidadeMaterialCarga').value = 1;
@@ -1056,7 +1058,7 @@ async function registrarOcorrenciaSetor(setor) {
         .value.trim();
 
       if (!descricao) {
-        alert('Escreva a descrição da ocorrência.');
+        notificarNexus('Escreva a descrição da ocorrência.', 'atencao');
         return;
       }
 
@@ -1077,14 +1079,15 @@ async function registrarOcorrenciaSetor(setor) {
 
       if (error) {
         console.error(error);
-        alert('Erro ao registrar ocorrência: ' + error.message);
+        notificarNexus(
+  'Erro ao registrar ocorrência: ' + error.message,
+  'erro');
         botao.disabled = false;
         botao.textContent = 'Salvar ocorrência';
         return;
       }
 
-      alert('Ocorrência registrada com sucesso!');
-
+      notificarNexus('Ocorrência registrada com sucesso!', 'sucesso');
       mostrarPainel();
     });
 
@@ -1252,7 +1255,9 @@ async function mostrarListaFuncionarios() {
 
     if (error || !data || !data.sucesso) {
       lista.innerHTML = '<p>Erro ao carregar funcionários.</p>';
-      alert(data?.mensagem || error?.message || 'Não foi possível carregar a lista.');
+      notificarNexus(
+  data?.mensagem || error?.message || 'Não foi possível carregar a lista.',
+  'erro');
       return;
     }
 
@@ -1320,7 +1325,7 @@ async function mostrarListaFuncionarios() {
     })();
 
     if (!funcionario) {
-      alert('Funcionário não encontrado.');
+      notificarNexus('Funcionário não encontrado.', 'atencao');
       return;
     }
 
@@ -1351,18 +1356,19 @@ async function mostrarListaFuncionarios() {
         !dadosPlantoes?.sucesso ||
         !Array.isArray(dadosPlantoes.plantoes)
       ) {
-        alert(
-          dadosPlantoes?.mensagem ||
-          erroPlantoes?.message ||
-          'Não foi possível carregar os plantões.'
-        );
+        notificarNexus(
+  dadosPlantoes?.mensagem ||
+  erroPlantoes?.message ||
+  'Não foi possível carregar os plantões.',
+  'erro'
+);
         return;
       }
 
       const plantoes = dadosPlantoes.plantoes;
 
       if (plantoes.length === 0) {
-        alert('Nenhum plantão disponível.');
+        notificarNexus('Nenhum plantão disponível.', 'atencao');
         return;
       }
 
@@ -1395,7 +1401,7 @@ async function mostrarListaFuncionarios() {
         indicePlantao < 0 ||
         indicePlantao >= plantoes.length
       ) {
-        alert('Selecione um número de plantão válido.');
+        notificarNexus('Selecione um número de plantão válido.', 'atencao');
         return;
       }
 
@@ -1417,10 +1423,10 @@ console.log("PLANTAO_ID ENVIADO:", plantao_id);
         !matricula.trim() ||
         !['Diurno', 'Noturno'].includes(turnoFormatado)
       ) {
-        alert(
-          'Confira o nome, a matrícula e o turno. ' +
-          'O turno deve ser Diurno ou Noturno.'
-        );
+        notificarNexus(
+  'Confira o nome, a matrícula e o turno. ' +
+  'O turno deve ser Diurno ou Noturno.',
+  'atencao');
         return;
       }
 
@@ -1447,12 +1453,16 @@ console.log("PLANTAO_ID ENVIADO:", plantao_id);
 );
 
     if (error || !data?.sucesso) {
-      alert(data?.mensagem || error?.message || 'Não foi possível realizar a operação.');
+      notificarNexus(
+  data?.mensagem || error?.message || 'Não foi possível realizar a operação.',
+  'erro');
       botao.disabled = false;
       return;
     }
 
-    alert(data.mensagem || 'Operação realizada com sucesso.');
+    notificarNexus(
+  data.mensagem || 'Operação realizada com sucesso.',
+  'sucesso');
 
     await carregarFuncionarios();
   });
@@ -1507,7 +1517,9 @@ const { data: usuarioLogado, error: erroLogin } =
 
 if (erroLogin || !usuarioLogado.user) {
   selectCargo.innerHTML = '<option value="">Sessão inválida</option>';
-  alert('Não foi possível identificar o usuário conectado.');
+  notificarNexus(
+  'Não foi possível identificar o usuário conectado.',
+  'erro');
   return;
 }
 
@@ -1520,7 +1532,9 @@ const { data: perfil, error: erroPerfil } = await supabase
 
 if (erroPerfil || !perfil) {
   selectCargo.innerHTML = '<option value="">Erro ao carregar cargos</option>';
-  alert('Não foi possível identificar seu cargo.');
+  notificarNexus(
+  'Não foi possível identificar seu cargo.',
+  'erro');
   return;
 }
 
@@ -1544,7 +1558,9 @@ if (perfil.funcao === 'supervisor') {
 `;
 } else {
   selectCargo.innerHTML = '<option value="">Sem autorização</option>';
-  alert('Seu cargo não possui autorização para cadastrar funcionários.');
+  notificarNexus(
+  'Seu cargo não possui autorização para cadastrar funcionários.',
+  'atencao');
 }
 })();
 
@@ -1556,14 +1572,18 @@ if (perfil.funcao === 'supervisor') {
   if (error) {
     selectPlantao.innerHTML =
       '<option value="">Erro ao carregar plantões</option>';
-    alert('Erro ao carregar plantões: ' + error.message);
+    notificarNexus(
+  'Erro ao carregar plantões: ' + error.message,
+  'erro');
     return;
   }
 
   if (!data || !data.sucesso || !Array.isArray(data.plantoes)) {
     selectPlantao.innerHTML =
       '<option value="">Nenhum plantão autorizado</option>';
-    alert(data?.mensagem || 'Não foi possível carregar os plantões.');
+    notificarNexus(
+  data?.mensagem || 'Não foi possível carregar os plantões.',
+  'erro');
     return;
   }
 
@@ -1592,7 +1612,10 @@ if (perfil.funcao === 'supervisor') {
     const turno = document.getElementById('turnoNovoFuncionario').value;
 
     if (!nome || !matricula || !senha || !funcao || !plantao_id || !turno) {
-  alert('Preencha todos os campos, incluindo o turno.');
+  notificarNexus(
+  'Preencha todos os campos, incluindo o turno.',
+  'atencao'
+);
   return;
     }
 
@@ -1628,16 +1651,21 @@ if (perfil.funcao === 'supervisor') {
     detalhe = error.message;
   }
 
-  alert('Erro ao cadastrar funcionário: ' + detalhe);
+  notificarNexus(
+  'Erro ao cadastrar funcionário: ' + detalhe,
+  'erro');
   return;
   }
 
     if (!data || !data.sucesso) {
-      alert(data?.mensagem || 'Não foi possível cadastrar.');
+      notificarNexus(
+  data?.mensagem || 'Não foi possível cadastrar.',
+  'erro'
+);
       return;
     }
 
-    alert(data.mensagem);
+    notificarNexus(data.mensagem, 'info');
     mostrarAdministracaoUsuarios();
   });
     }
@@ -1688,7 +1716,9 @@ const { data: usuarioAtual, error: erroUsuario } =
   await supabase.auth.getUser();
 
 if (erroUsuario || !usuarioAtual.user) {
-  alert('Não foi possível identificar o funcionário.');
+  notificarNexus(
+  'Não foi possível identificar o funcionário.',
+  'erro');
   return;
 }
 
@@ -1700,7 +1730,9 @@ const { data: perfilMateriais, error: erroPerfil } = await supabase
   .maybeSingle();
 
 if (erroPerfil || !perfilMateriais) {
-  alert('Não foi possível localizar o perfil do funcionário.');
+  notificarNexus(
+  'Não foi possível localizar o perfil do funcionário.',
+  'erro');
   return;
 }
 
@@ -1711,7 +1743,10 @@ const { data: vinculosMateriais, error: erroVinculos } = await supabase
   .eq('ativo', true);
 
 if (erroVinculos || !vinculosMateriais || vinculosMateriais.length === 0) {
-  alert('Nenhum plantão ativo vinculado ao funcionário.');
+  notificarNexus(
+  'Nenhum plantão ativo vinculado ao funcionário.',
+  'atencao'
+);
   return;
 }
 
@@ -1724,7 +1759,10 @@ const { data: plantoesMateriais, error: erroPlantoes } = await supabase
   .in('id', idsPlantoes);
 
 if (erroPlantoes) {
-  alert('Erro ao carregar plantões: ' + erroPlantoes.message);
+  notificarNexus(
+  'Erro ao carregar plantões: ' + erroPlantoes.message,
+  'erro'
+);
   return;
 }
 
@@ -1778,7 +1816,7 @@ plantoesMateriais.forEach(plantao => {
   const plantao_id = campoPlantaoMateriais.value;
 
   if (!plantao_id) {
-    alert('Selecione o plantão.');
+    notificarNexus('Selecione o plantão.', 'atencao');
     return;
   }
 
@@ -1799,16 +1837,17 @@ plantoesMateriais.forEach(plantao => {
         }).filter(Boolean);
 
   if (itens.length === 0) {
-    alert('Nenhum material informado.');
+    notificarNexus('Nenhum material informado.', 'atencao');
     return;
   }
 
   if (itens.some(item =>
-    !Number.isInteger(item.quantidade) || item.quantidade < 0
-  )) {
-    alert('Confira as quantidades dos materiais.');
-    return;
+  !Number.isInteger(item.quantidade) || item.quantidade < 0
+)) {
+  notificarNexus('Confira as quantidades dos materiais.', 'atencao');
+  return;
   }
+    
 
   botaoSalvarMateriais.disabled = true;
   botaoSalvarMateriais.textContent = 'Salvando...';
@@ -1824,7 +1863,10 @@ plantoesMateriais.forEach(plantao => {
     .single();
 
   if (erroConferencia) {
-    alert('Erro ao salvar conferência: ' + erroConferencia.message);
+    notificarNexus(
+  'Erro ao salvar conferência: ' + erroConferencia.message,
+  'erro'
+);
     botaoSalvarMateriais.disabled = false;
     botaoSalvarMateriais.textContent = 'Salvar conferência';
     return;
@@ -1840,13 +1882,18 @@ plantoesMateriais.forEach(plantao => {
     .insert(itensParaSalvar);
 
   if (erroItens) {
-    alert('A conferência foi criada, mas houve erro ao salvar os materiais: ' + erroItens.message);
+    notificarNexus(
+  'A conferência foi criada, mas houve erro ao salvar os materiais: ' + erroItens.message,
+  'erro');
     botaoSalvarMateriais.disabled = false;
     botaoSalvarMateriais.textContent = 'Salvar conferência';
     return;
   }
 
-  alert('Conferência de materiais salva com sucesso!');
+  notificarNexus(
+  'Conferência de materiais salva com sucesso!',
+  'sucesso'
+);
   botaoSalvarMateriais.disabled = false;
   botaoSalvarMateriais.textContent = 'Salvar conferência';
 });
@@ -2093,7 +2140,10 @@ async function consultarOcorrencias() {
     .eq('ativo', true);
 
   if (erroPlantoes || erroCategorias) {
-    alert('Erro ao buscar nomes dos plantões ou categorias.');
+    notificarNexus(
+  'Erro ao buscar nomes dos plantões ou categorias.',
+  'erro'
+);
     return;
   }
 
@@ -2139,7 +2189,10 @@ async function consultarOcorrencias() {
       .in('id', idsUsuarios);
 
     if (erroUsuarios) {
-      alert('Erro ao buscar nomes dos funcionários: ' + erroUsuarios.message);
+      notificarNexus(
+  'Erro ao buscar nomes dos funcionários: ' + erroUsuarios.message,
+  'erro'
+);
       return;
     }
 
@@ -2289,7 +2342,10 @@ async function mostrarFormulario() {
   const campoCategoria = document.getElementById('categoria');
 
   if (error) {
-    alert('Erro ao carregar categorias: ' + error.message);
+    notificarNexus(
+  'Erro ao carregar categorias: ' + error.message,
+  'erro'
+);
   } else {
     categorias.forEach((item) => {
       const opcao = document.createElement('option');
@@ -2301,7 +2357,10 @@ async function mostrarFormulario() {
 const { data: usuarioAtual, error: erroUsuario } = await supabase.auth.getUser();
 
 if (erroUsuario || !usuarioAtual.user) {
-  alert('Não foi possível identificar o funcionário conectado.');
+  notificarNexus(
+  'Não foi possível identificar o funcionário conectado.',
+  'erro'
+);
   return;
 }
 
@@ -2313,7 +2372,10 @@ const { data: perfil, error: erroPerfil } = await supabase
   .single();
 
 if (erroPerfil || !perfil) {
-  alert('Erro ao localizar o perfil do funcionário.');
+  notificarNexus(
+  'Erro ao localizar o perfil do funcionário.',
+  'erro'
+);
   return;
 }
 
@@ -2324,7 +2386,10 @@ const { data: vinculos, error: erroVinculos } = await supabase
   .eq('ativo', true);
 
 if (erroVinculos || !vinculos || vinculos.length === 0) {
-  alert('Nenhum plantão ativo encontrado para este funcionário.');
+  notificarNexus(
+  'Nenhum plantão ativo encontrado para este funcionário.',
+  'atencao'
+);
   return;
 }
 
@@ -2338,7 +2403,7 @@ const { data: plantoes, error: erroPlantoes } = await supabase
   .order('numero');
 
 if (!plantoes || plantoes.length === 0) {
-  alert('Nenhum plantão ativo disponível.');
+  notificarNexus('Nenhum plantão ativo disponível.', 'atencao');
   return;
 }
 
@@ -2373,7 +2438,10 @@ campoPlantao.addEventListener('change', async () => {
   if (tentativa !== carregamentoRascunho) return;
 
   if (error) {
-    alert('Erro ao recuperar rascunho: ' + error.message);
+    notificarNexus(
+  'Erro ao recuperar rascunho: ' + error.message,
+  'erro'
+);
     return;
   }
 
@@ -2451,7 +2519,10 @@ campoObservacao.addEventListener('input', programarSalvamentoRascunho);
 
   if (error) {
   await salvarRascunho(plantao_id, descricao, observacao);
-  alert('Erro ao salvar ocorrência: ' + error.message);
+  notificarNexus(
+  'Erro ao salvar ocorrência: ' + error.message,
+  'erro'
+);
   return;
   }
 const { error: erroRascunho } = await supabase
@@ -2460,12 +2531,17 @@ const { error: erroRascunho } = await supabase
   .eq('plantao_id', plantao_id);
 
 if (erroRascunho) {
-  alert('A ocorrência foi registrada, mas não foi possível limpar o rascunho: ' + erroRascunho.message);
-    }
-    alert('Ocorrência registrada com sucesso!');
-  document.getElementById('formOcorrencia').reset();
+  notificarNexus(
+    'A ocorrência foi registrada, mas não foi possível limpar o rascunho: ' + erroRascunho.message,
+    'atencao'
+  );
+}
+
+notificarNexus('Ocorrência registrada com sucesso!', 'sucesso');
+
+document.getElementById('formOcorrencia').reset();
 });
-    }
+}
 </script>
 </body>
 </html>
