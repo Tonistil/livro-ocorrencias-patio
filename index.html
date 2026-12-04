@@ -753,34 +753,55 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 notificarNexus('Conexão do aplicativo carregada!', 'info');
 
+
 document.getElementById('loginForm').addEventListener('submit', async function(event) {
   event.preventDefault();
-  notificarNexus('O botão Entrar foi acionado!', 'info');
 
   const matricula = document.getElementById('matricula').value.trim().toLowerCase();
   const senha = document.getElementById('senha').value;
-
   const email = matricula + '@patiojardins.com';
 
   const botao = this.querySelector('button');
   botao.disabled = true;
   botao.textContent = 'Entrando...';
 
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email: email,
-    password: senha
-  });
+  try {
+    notificarNexus('Verificando acesso...', 'info');
 
-  botao.disabled = false;
-  botao.textContent = 'Entrar';
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password: senha
+    });
 
-  if (error) {
-    notificarNexus('Não foi possível entrar. Confira sua matrícula e senha.', 'erro');
-    return;
+    if (error) {
+      console.error('Erro na autenticação:', error);
+      notificarNexus('Não foi possível entrar. Confira matrícula e senha.', 'erro');
+      return;
+    }
+
+    if (!data.user) {
+      notificarNexus('A autenticação não retornou um usuário.', 'erro');
+      return;
+    }
+
+    notificarNexus('Acesso confirmado! Abrindo o NEXUS...', 'sucesso');
+
+    await mostrarPainel();
+
+  } catch (erro) {
+    console.error('Erro durante o login:', erro);
+    notificarNexus(
+      'Erro ao abrir o sistema: ' + (erro.message || 'Falha inesperada.'),
+      'erro',
+      6000
+    );
+
+  } finally {
+    botao.disabled = false;
+    botao.textContent = 'Entrar';
   }
-  mostrarPainel();
 });
-  
+
 
 async function mostrarPainel() {
   const tela = document.querySelector('.login');
