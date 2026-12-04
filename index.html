@@ -372,6 +372,47 @@ async function mostrarPainel() {
       .addEventListener('click', consultarHistoricoMateriais);
   }
 
+  // NAVEGAÇÃO DOS PAINÉIS NEXUS
+
+  const paineisNexus = [
+    'painelPortaria',
+    'painelVigia',
+    'painelSupervisor',
+    'painelAdministrativo'
+  ];
+
+  function selecionarPainelNexus(idSelecionado) {
+    paineisNexus.forEach(id => {
+      const painel = document.getElementById(id);
+
+      if (painel) {
+        painel.style.display =
+          id === idSelecionado ? 'block' : 'none';
+      }
+    });
+  }
+
+  document.querySelectorAll('.menu-lateral a')
+    .forEach(link => {
+      link.addEventListener('click', event => {
+        event.preventDefault();
+
+        const id = link.getAttribute('href').substring(1);
+
+        selecionarPainelNexus(id);
+      });
+    });
+
+  // Abrir automaticamente o primeiro painel permitido
+
+  const primeiroPainelNexus = paineisNexus.find(id =>
+    document.getElementById(id)
+  );
+
+  if (primeiroPainelNexus) {
+    selecionarPainelNexus(primeiroPainelNexus);
+    }
+    
   if (mostrarVigia) {
     document.getElementById('registrarVigia')
       .addEventListener('click', () =>
