@@ -1685,37 +1685,6 @@ const plantao_id = plantaoSelecionado.id;
     };
   });
  }
-    function confirmarNexus(mensagem) {
-  return new Promise((resolver) => {
-    const modal = document.getElementById('nexusModal');
-    const titulo = document.getElementById('nexusModalTitulo');
-    const campos = document.getElementById('nexusModalCampos');
-    const confirmar = document.getElementById('nexusModalConfirmar');
-    const cancelar = document.getElementById('nexusModalCancelar');
-
-    titulo.textContent = 'NEXUS Gestão';
-    campos.innerHTML = '';
-
-    const texto = document.createElement('p');
-    texto.textContent = mensagem;
-    campos.appendChild(texto);
-
-    confirmar.textContent = 'Confirmar';
-    cancelar.textContent = 'Cancelar';
-
-    modal.classList.add('ativo');
-
-    function finalizar(resultado) {
-      modal.classList.remove('ativo');
-      confirmar.onclick = null;
-      cancelar.onclick = null;
-      resolver(resultado);
-    }
-
-    confirmar.onclick = () => finalizar(true);
-    cancelar.onclick = () => finalizar(false);
-  });
- }
 
     
     function mostrarFormularioCadastroFuncionario() {
