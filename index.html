@@ -1407,15 +1407,16 @@ async function mostrarListaFuncionarios() {
   const lista = document.getElementById('listaFuncionarios');
 
   const escapar = (valor) => String(valor ?? '').replace(
-    /[&<>"']/g,
-    caractere => ({
-      '&': '&amp;',
-      '<': '&lt;',
-      '>': '&gt;',
-      '"': '&quot;',
-      "'": '&#39;'
-    })[caractere]
-  );
+  /[&<>"']/g,
+  caractere => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[caractere]
+);
+
 
   const carregarFuncionarios = async () => {
     lista.innerHTML = 'Carregando funcionários...';
