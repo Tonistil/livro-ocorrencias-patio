@@ -1511,16 +1511,16 @@ async function mostrarListaFuncionarios() {
     let corpo = { acao, usuario_id };
 
     if (acao === 'editar') {
-      const nome = prompt(
-        'Nome completo:',
-        funcionario.nome || ''
-      );
+      const nome = await solicitarNexus(
+  'Nome completo:',
+  funcionario.nome || ''
+);
       if (nome === null) return;
 
-      const matricula = prompt(
-        'Matrícula:',
-        funcionario.matricula || ''
-      );
+      const matricula = await solicitarNexus(
+  'Matrícula:',
+  funcionario.matricula || ''
+);
       if (matricula === null) return;
 
       // Carregar plantões disponíveis
@@ -1553,44 +1553,40 @@ async function mostrarListaFuncionarios() {
       const plantaoAtual = (funcionario.plantoes || [])
         .find(p => p.vinculo_ativo);
 
-      const opcoesPlantao = plantoes
-        .map((p, i) =>
-          `${i + 1} - ${p.nome || 'Plantão ' + p.numero}`
-        )
-        .join('\n');
+      const opcoesPlantao = plantoes.map(p => ({
+  value: p.id,
+  label: p.nome || 'Plantão ' + p.numero
+}));
 
-      const escolha = prompt(
-        'Digite o número do plantão:\n\n' +
-        opcoesPlantao,
-        String(
-          Math.max(
-            1,
-            plantoes.findIndex(p => p.id === plantaoAtual?.id) + 1
-          )
-        )
-      );
+const plantao_id_selecionado = await selecionarNexus(
+  'Selecione o plantão:',
+  opcoesPlantao,
+  plantaoAtual?.id || plantoes[0].id
+);
 
-      if (escolha === null) return;
+if (plantao_id_selecionado === null) return;
 
-      const indicePlantao = Number(escolha) - 1;
+const plantaoSelecionado = plantoes.find(
+  p => String(p.id) === plantao_id_selecionado
+);
 
-      if (
-        !Number.isInteger(indicePlantao) ||
-        indicePlantao < 0 ||
-        indicePlantao >= plantoes.length
-      ) {
-        notificarNexus('Selecione um número de plantão válido.', 'atencao');
-        return;
-      }
+if (!plantaoSelecionado) {
+  notificarNexus('Selecione um plantão válido.', 'atencao');
+  return;
+}
 
-      const plantao_id = plantoes[indicePlantao].id;
+const plantao_id = plantaoSelecionado.id;
       console.log("PLANTÃO SELECIONADO:", plantoes[indicePlantao]);
 console.log("PLANTAO_ID ENVIADO:", plantao_id);
 
-      const turno = prompt(
-        'Turno (Diurno ou Noturno):',
-        funcionario.turno || ''
-      );
+      const turno = await selecionarNexus(
+  'Selecione o turno:',
+  [
+    { value: 'Diurno', label: 'Diurno' },
+    { value: 'Noturno', label: 'Noturno' }
+  ],
+  funcionario.turno || 'Diurno'
+);
 
       if (turno === null) return;
 
@@ -1645,6 +1641,57 @@ console.log("PLANTAO_ID ENVIADO:", plantao_id);
     await carregarFuncionarios();
   });
 }
+    function selecionarNexus(mensagem, opcoes, valorInicial = '') {
+  return new Promise((resolver) => {
+    const modal = document.getElementById('nexusModal');
+    const titulo = document.getElementById('nexusModalTitulo');
+    const campos = document.getElementById('nexusModalCampos');
+    const confirmar = document.getElementById('nexusModalConfirmar');
+    const cancelar = document.getElementById('nexusModalCancelar');
+
+    titulo.textContent = 'NEXUS Gestão';
+    campos.innerHTML = '';
+
+    const rotulo = document.createElement('label');
+    rotulo.textContent = mensagem;
+
+    const campo = document.createElement('select');
+    campo.style.width = '100%';
+    campo.style.padding = '12px';
+    campo.style.margin = '8px 0 14px';
+    campo.style.borderRadius = '8px';
+
+    opcoes.forEach(opcao => {
+      const item = document.createElement('option');
+      item.value = String(opcao.value);
+      item.textContent = opcao.label;
+      campo.appendChild(item);
+    });
+
+    campo.value = String(valorInicial);
+
+    campos.appendChild(rotulo);
+    campos.appendChild(campo);
+
+    modal.classList.add('ativo');
+
+    function finalizar(resultado) {
+      modal.classList.remove('ativo');
+      confirmar.onclick = null;
+      cancelar.onclick = null;
+      campo.onkeydown = null;
+      resolver(resultado);
+    }
+
+    confirmar.onclick = () => finalizar(campo.value);
+    cancelar.onclick = () => finalizar(null);
+
+    campo.onkeydown = (evento) => {
+      if (evento.key === 'Enter') finalizar(campo.value);
+      if (evento.key === 'Escape') finalizar(null);
+    };
+  });
+ }
 
     
     function mostrarFormularioCadastroFuncionario() {
