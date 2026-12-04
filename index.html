@@ -1081,17 +1081,17 @@ async function mostrarMateriaisCarga(setor) {
 
     lista.querySelectorAll('.editarCarga').forEach(botao => {
       botao.addEventListener('click', async () => {
-        const quantidade = prompt(
-          'Informe a nova quantidade:',
-          botao.dataset.quantidade
-        );
+        const quantidade = await solicitarNexus(
+  'Informe a nova quantidade:',
+  botao.dataset.quantidade
+);
 
         if (quantidade === null) return;
 
-        const observacao = prompt(
-          'Informe a observação:',
-          botao.dataset.observacao
-        );
+        const observacao = await solicitarNexus(
+  'Informe a observação:',
+  botao.dataset.observacao
+);
 
         if (observacao === null) return;
 
