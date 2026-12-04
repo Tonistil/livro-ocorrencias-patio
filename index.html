@@ -65,7 +65,65 @@
       font-size: 16px;
       font-weight: bold;
     }
-    .aviso { color: #64748b; font-size: 12px; margin-top: 24px; }
+        .aviso { color: #64748b; font-size: 12px; margin-top: 24px; }
+    /* MENU LATERAL NEXUS */
+
+body:has(.menu-lateral) {
+  display: block;
+  padding: 20px 20px 20px 260px;
+}
+
+.login:has(.menu-lateral) {
+  max-width: none;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.menu-lateral {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  bottom: 20px;
+  width: 220px;
+  background: #075568;
+  border-radius: 14px;
+  padding: 24px 16px;
+  z-index: 1000;
+  overflow-y: auto;
+}
+
+.menu-lateral h3 {
+  color: white;
+  font-size: 23px;
+  margin: 0 0 30px;
+  text-align: center;
+}
+
+.menu-lateral a {
+  display: block;
+  color: white;
+  text-decoration: none;
+  padding: 14px;
+  margin: 8px 0;
+  border-radius: 8px;
+  font-weight: bold;
+}
+
+.menu-lateral a:hover {
+  background: #087e88;
+}
+
+@media (max-width: 600px) {
+  body:has(.menu-lateral) {
+    padding: 10px;
+  }
+
+  .menu-lateral {
+    position: static;
+    width: 100%;
+    margin-bottom: 15px;
+  }
+      }
   </style>
 </head>
 <body>
@@ -183,14 +241,33 @@ async function mostrarPainel() {
 <div class="subtitulo">Sistema Inteligente de Gestão Operacional</div>
 
     <p>Bem-vindo ao sistema!</p>
+    <nav class="menu-lateral">
+  <h3>NEXUS</h3>
+
+  ${mostrarPortaria ? `
+    <a href="#painelPortaria">Portaria</a>
+  ` : ''}
+
+  ${mostrarVigia ? `
+    <a href="#painelVigia">Vigilância</a>
+  ` : ''}
+
+  ${mostrarSupervisor ? `
+    <a href="#painelSupervisor">Supervisão</a>
+  ` : ''}
+
+  ${acessoAdministrativo ? `
+    <a href="#painelAdministrativo">Administrativo</a>
+  ` : ''}
+</nav>
 
     ${mostrarPortaria ? `
-      <div style="
-        border: 1px solid #ccc;
-        border-radius: 10px;
-        padding: 15px;
-        margin: 15px 0;
-      ">
+      <div id="painelPortaria" style="
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  padding: 15px;
+  margin: 15px 0;
+">
         <h2>Painel da Portaria</h2>
         <p>Rotinas operacionais da portaria.</p>
 
@@ -207,12 +284,12 @@ async function mostrarPainel() {
     ` : ''}
 
     ${mostrarVigia ? `
-      <div style="
-        border: 1px solid #ccc;
-        border-radius: 10px;
-        padding: 15px;
-        margin: 15px 0;
-      ">
+      <div id="painelVigia" style="
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  padding: 15px;
+  margin: 15px 0;
+">
         <h2>Painel do Vigia</h2>
         <p>Rotinas operacionais da Vigilância.</p>
 
@@ -231,12 +308,12 @@ async function mostrarPainel() {
     ` : ''}
 
     ${mostrarSupervisor ? `
-      <div style="
-        border: 1px solid #ccc;
-        border-radius: 10px;
-        padding: 15px;
-        margin: 15px 0;
-      ">
+      <div id="painelSupervisor" style="
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  padding: 15px;
+  margin: 15px 0;
+">
         <h2>Painel do Supervisor</h2>
         <p>Rotinas operacionais da Supervisão.</p>
 
@@ -263,12 +340,12 @@ async function mostrarPainel() {
     ` : ''}
 
     ${acessoAdministrativo ? `
-      <div style="
-        border: 1px solid #ccc;
-        border-radius: 10px;
-        padding: 15px;
-        margin: 15px 0;
-      ">
+      <div id="painelAdministrativo" style="
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  padding: 15px;
+  margin: 15px 0;
+">
         <h2>Painel Administrativo</h2>
         <p>Gerenciamento e controle administrativo.</p>
 
