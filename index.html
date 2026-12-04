@@ -534,47 +534,7 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
     aviso.remove();
   }, duracao);
     }
-    function solicitarNexus(mensagem, valorInicial = '') {
-  return new Promise((resolver) => {
-    const modal = document.getElementById('nexusModal');
-    const titulo = document.getElementById('nexusModalTitulo');
-    const campos = document.getElementById('nexusModalCampos');
-    const confirmar = document.getElementById('nexusModalConfirmar');
-    const cancelar = document.getElementById('nexusModalCancelar');
-
-    titulo.textContent = 'NEXUS Gestão';
-    campos.innerHTML = '';
-
-    const rotulo = document.createElement('label');
-    rotulo.textContent = mensagem;
-
-    const campo = document.createElement('input');
-    campo.type = 'text';
-    campo.value = valorInicial ?? '';
-
-    campos.appendChild(rotulo);
-    campos.appendChild(campo);
-
-    modal.classList.add('ativo');
-    campo.focus();
-
-    function finalizar(resultado) {
-      modal.classList.remove('ativo');
-      confirmar.onclick = null;
-      cancelar.onclick = null;
-      campo.onkeydown = null;
-      resolver(resultado);
-    }
-
-    confirmar.onclick = () => finalizar(campo.value);
-    cancelar.onclick = () => finalizar(null);
-
-    campo.onkeydown = (evento) => {
-      if (evento.key === 'Enter') finalizar(campo.value);
-      if (evento.key === 'Escape') finalizar(null);
-    };
-  });
- }
+    
     function solicitarNexus(mensagem, valorInicial = '') {
   return new Promise((resolver) => {
     const modal = document.getElementById('nexusModal');
