@@ -249,9 +249,160 @@ body:has(.menu-lateral) {
   font-weight: 600;
   margin: 20px 0;
 }
+    /* ORGANIZAÇÃO INTERNA DOS MÓDULOS NEXUS */
+
+#painelPortaria h3,
+#painelVigia h3,
+#painelSupervisor h3,
+#painelAdministrativo h3 {
+  color: #075568;
+  font-size: 18px;
+  font-weight: 700;
+  margin: 24px 0 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #dce6ed;
+}
+
+#painelPortaria h4,
+#painelVigia h4,
+#painelSupervisor h4,
+#painelAdministrativo h4 {
+  color: #334155;
+  font-size: 16px;
+  margin: 18px 0 10px;
+}
+
+#painelPortaria p,
+#painelVigia p,
+#painelSupervisor p,
+#painelAdministrativo p {
+  line-height: 1.6;
+    }
+    /* ESPACAMENTO E LEITURA DOS MODULOS */
+
+#painelPortaria,
+#painelVigia,
+#painelSupervisor,
+#painelAdministrativo {
+  line-height: 1.6;
+}
+
+#painelPortaria button,
+#painelVigia button,
+#painelSupervisor button,
+#painelAdministrativo button {
+  min-height: 44px;
+}
+
+#painelPortaria input,
+#painelVigia input,
+#painelSupervisor input,
+#painelAdministrativo input,
+#painelPortaria select,
+#painelVigia select,
+#painelSupervisor select,
+#painelAdministrativo select,
+#painelPortaria textarea,
+#painelVigia textarea,
+#painelSupervisor textarea,
+#painelAdministrativo textarea {
+  box-sizing: border-box;
+}
+    /* TABELAS E HISTORICOS NEXUS */
+
+#painelPortaria table,
+#painelVigia table,
+#painelSupervisor table,
+#painelAdministrativo table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 15px 0;
+  font-size: 14px;
+}
+
+#painelPortaria th,
+#painelVigia th,
+#painelSupervisor th,
+#painelAdministrativo th {
+  background: #075568;
+  color: #ffffff;
+  padding: 12px;
+  text-align: left;
+}
+
+#painelPortaria td,
+#painelVigia td,
+#painelSupervisor td,
+#painelAdministrativo td {
+  padding: 12px;
+  border-bottom: 1px solid #e2e8f0;
+  color: #334155;
+}
+
+#painelPortaria tr:nth-child(even),
+#painelVigia tr:nth-child(even),
+#painelSupervisor tr:nth-child(even),
+#painelAdministrativo tr:nth-child(even) {
+  background: #f8fafc;
+    }
+    /* TABELAS RESPONSIVAS NO CELULAR */
+
+#painelPortaria,
+#painelVigia,
+#painelSupervisor,
+#painelAdministrativo {
+  overflow-wrap: anywhere;
+}
+
+#painelPortaria table,
+#painelVigia table,
+#painelSupervisor table,
+#painelAdministrativo table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: nowrap;
+  -webkit-overflow-scrolling: touch;
+}
+    /* NOTIFICACOES NEXUS */
+#nexusNotificacoes {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 3000;
+  width: min(360px, calc(100% - 32px));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.nexus-notificacao {
+  padding: 14px 16px;
+  border-radius: 12px;
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.45;
+  box-shadow: 0 8px 24px rgba(15, 45, 65, .18);
+  pointer-events: auto;
+  animation: nexusEntrada .25s ease;
+}
+
+.nexus-notificacao.sucesso { background: #15803d; }
+.nexus-notificacao.erro { background: #b91c1c; }
+.nexus-notificacao.atencao { background: #b45309; }
+.nexus-notificacao.info { background: #075568; }
+
+@keyframes nexusEntrada {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+    }
   </style>
 </head>
 <body>
+
+  <div id="nexusNotificacoes"></div>
+
   <main class="login">
     <div class="logo">NX</div>
 <h1>NEXUS Gestão</h1>
@@ -282,8 +433,26 @@ const SUPABASE_URL = 'https://bxtjucnnfuloalgtayts.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_GR2xfNu-eekN_Hi9TFWc5w_7UoSRjFn';
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+    function notificarNexus(mensagem, tipo = 'info', duracao = 3500) {
+  const area = document.getElementById('nexusNotificacoes');
 
-alert('Conexão do aplicativo carregada!');
+  if (!area) {
+    console.warn(mensagem);
+    return;
+  }
+
+  const aviso = document.createElement('div');
+  aviso.className = `nexus-notificacao ${tipo}`;
+  aviso.textContent = mensagem;
+
+  area.appendChild(aviso);
+
+  setTimeout(() => {
+    aviso.remove();
+  }, duracao);
+    }
+
+notificarNexus('Conexão do aplicativo carregada!', 'info');
 
 document.getElementById('loginForm').addEventListener('submit', async function(event) {
   event.preventDefault();
