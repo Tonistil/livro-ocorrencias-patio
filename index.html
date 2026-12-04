@@ -475,7 +475,7 @@ document.getElementById('loginForm').addEventListener('submit', async function(e
   botao.textContent = 'Entrar';
 
   if (error) {
-    alert('Não foi possível entrar. Confira sua matrícula e senha.');
+    notificarNexus('Não foi possível entrar. Confira sua matrícula e senha.', 'erro');
     return;
   }
   mostrarPainel();
@@ -489,7 +489,7 @@ async function mostrarPainel() {
     await supabase.auth.getUser();
 
   if (erroLogin || !user) {
-    alert('Sessão não encontrada. Faça login novamente.');
+    notificarNexus('Sessão não encontrada. Faça login novamente.', 'atencao');
     return;
   }
 
@@ -500,7 +500,7 @@ async function mostrarPainel() {
     .maybeSingle();
 
   if (erroPerfil || !perfil || !perfil.ativo) {
-    alert('Não foi possível validar seu perfil de acesso.');
+    notificarNexus('Não foi possível validar seu perfil de acesso.', 'erro');
     return;
   }
 
@@ -580,9 +580,9 @@ async function mostrarPainel() {
         <button id="historicoMateriais">
           Histórico de conferências
         </button>
-        <button onclick="alert('Módulo em construção')">
-          Compartilhar informações
-        </button>
+        <button id="compartilharInformacoes">
+  Compartilhar informações
+</button>
       </div>
     ` : ''}
 
@@ -698,9 +698,17 @@ async function mostrarPainel() {
     document.getElementById('conferirMateriais')
       .addEventListener('click', mostrarMateriais);
 
-    document.getElementById('historicoMateriais')
+        document.getElementById('historicoMateriais')
       .addEventListener('click', consultarHistoricoMateriais);
-  }
+
+    document.getElementById('compartilharInformacoes')
+      .addEventListener('click', () => {
+        notificarNexus(
+          'Módulo de compartilhamento em construção.',
+          'info'
+        );
+      });
+    }
 
   // NAVEGAÇÃO DOS PAINÉIS NEXUS
 
