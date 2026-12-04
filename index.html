@@ -397,11 +397,94 @@ body:has(.menu-lateral) {
   from { opacity: 0; transform: translateY(-8px); }
   to { opacity: 1; transform: translateY(0); }
     }
+    /* JANELA PERSONALIZADA NEXUS */
+.nexus-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 4000;
+  background: rgba(15, 23, 42, 0.55);
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.nexus-modal.ativo {
+  display: flex;
+}
+
+.nexus-modal-conteudo {
+  background: #fff;
+  width: 100%;
+  max-width: 420px;
+  padding: 24px;
+  border-radius: 16px;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+}
+
+.nexus-modal-conteudo h2 {
+  color: #075568;
+  margin: 0 0 20px;
+  font-size: 20px;
+}
+
+.nexus-modal-conteudo input,
+.nexus-modal-conteudo textarea,
+.nexus-modal-conteudo select {
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+.nexus-modal-botoes {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.nexus-modal-botoes button {
+  flex: 1;
+  min-height: 44px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+#nexusModalCancelar {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+#nexusModalConfirmar {
+  background: #087e88;
+  color: #fff;
+    }
   </style>
 </head>
 <body>
 
   <div id="nexusNotificacoes"></div>
+  <div id="nexusModal" class="nexus-modal">
+  <div class="nexus-modal-conteudo">
+    <h2 id="nexusModalTitulo">NEXUS Gestão</h2>
+
+    <div id="nexusModalCampos"></div>
+
+    <div class="nexus-modal-botoes">
+      <button type="button" id="nexusModalCancelar">
+        Cancelar
+      </button>
+
+      <button type="button" id="nexusModalConfirmar">
+        Confirmar
+      </button>
+    </div>
+  </div>
+  </div>
 
   <main class="login">
     <div class="logo">NX</div>
@@ -450,6 +533,101 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
   setTimeout(() => {
     aviso.remove();
   }, duracao);
+    }
+    function solicitarNexus(mensagem, valorInicial = '') {
+  return new Promise((resolver) => {
+    const modal = document.getElementById('nexusModal');
+    const titulo = document.getElementById('nexusModalTitulo');
+    const campos = document.getElementById('nexusModalCampos');
+    const confirmar = document.getElementById('nexusModalConfirmar');
+    const cancelar = document.getElementById('nexusModalCancelar');
+
+    titulo.textContent = 'NEXUS Gestão';
+    campos.innerHTML = '';
+
+    const rotulo = document.createElement('label');
+    rotulo.textContent = mensagem;
+
+    const campo = document.createElement('input');
+    campo.type = 'text';
+    campo.value = valorInicial ?? '';
+
+    campos.appendChild(rotulo);
+    campos.appendChild(campo);
+
+    modal.classList.add('ativo');
+    campo.focus();
+
+    function finalizar(resultado) {
+      modal.classList.remove('ativo');
+      confirmar.onclick = null;
+      cancelar.onclick = null;
+      campo.onkeydown = null;
+      resolver(resultado);
+    }
+
+    confirmar.onclick = () => finalizar(campo.value);
+    cancelar.onclick = () => finalizar(null);
+
+    campo.onkeydown = (evento) => {
+      if (evento.key === 'Enter') finalizar(campo.value);
+      if (evento.key === 'Escape') finalizar(null);
+    };
+  });
+ }
+    function solicitarNexus(mensagem, valorInicial = '') {
+  return new Promise((resolver) => {
+    const modal = document.getElementById('nexusModal');
+    const titulo = document.getElementById('nexusModalTitulo');
+    const campos = document.getElementById('nexusModalCampos');
+    const confirmar = document.getElementById('nexusModalConfirmar');
+    const cancelar = document.getElementById('nexusModalCancelar');
+
+    titulo.textContent = 'NEXUS Gestão';
+    campos.innerHTML = '';
+
+    const rotulo = document.createElement('label');
+    rotulo.textContent = mensagem;
+
+    const campo = document.createElement('input');
+    campo.type = 'text';
+    campo.value = valorInicial ?? '';
+
+    campos.appendChild(rotulo);
+    campos.appendChild(campo);
+
+    modal.classList.add('ativo');
+
+    campo.focus();
+
+    function finalizar(resultado) {
+      modal.classList.remove('ativo');
+
+      confirmar.onclick = null;
+      cancelar.onclick = null;
+      campo.onkeydown = null;
+
+      resolver(resultado);
+    }
+
+    confirmar.onclick = () => {
+      finalizar(campo.value);
+    };
+
+    cancelar.onclick = () => {
+      finalizar(null);
+    };
+
+    campo.onkeydown = (evento) => {
+      if (evento.key === 'Enter') {
+        finalizar(campo.value);
+      }
+
+      if (evento.key === 'Escape') {
+        finalizar(null);
+      }
+    };
+  });
     }
 
 notificarNexus('Conexão do aplicativo carregada!', 'info');
