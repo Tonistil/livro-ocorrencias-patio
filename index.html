@@ -78,6 +78,33 @@ body:has(.menu-lateral) {
   margin: 0 auto;
   text-align: left;
 }
+    /* CABECALHO PRINCIPAL NEXUS */
+
+.login:has(.menu-lateral) > .logo {
+  background: linear-gradient(135deg, #075568, #087e88);
+  color: #ffffff;
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 25px;
+  font-weight: bold;
+  box-shadow: 0 5px 15px rgba(7, 85, 104, 0.2);
+}
+
+.login:has(.menu-lateral) > h1 {
+  color: #075568;
+  font-size: 28px;
+  margin: 15px 0 5px;
+}
+
+.login:has(.menu-lateral) > .subtitulo {
+  color: #64748b;
+  font-size: 14px;
+  margin-bottom: 20px;
+}
 
 .menu-lateral {
   position: fixed;
@@ -123,7 +150,104 @@ body:has(.menu-lateral) {
     width: 100%;
     margin-bottom: 15px;
   }
+    /* AJUSTES DOS PAINEIS NO CELULAR */
+
+  #painelPortaria,
+  #painelVigia,
+  #painelSupervisor,
+  #painelAdministrativo {
+    padding: 18px !important;
+    border-radius: 14px;
+  }
+
+  .login button {
+    width: 100%;
+    margin: 6px 0;
+    padding: 14px;
+  }
+
+  .login h2 {
+    font-size: 20px;
+  }
       }
+    .menu-lateral a.ativo {
+  background: #087e88;
+  color: #ffffff;
+  border-left: 4px solid #ffffff;
+  padding-left: 10px;
+  box-shadow: 0 4px 12px #00000025;
+}
+
+.menu-lateral a {
+  transition: background 0.2s ease,
+              transform 0.2s ease;
+}
+
+.menu-lateral a:hover {
+  background: #087e88;
+  transform: translateX(3px);
+    }
+    /* BOTOES DOS PAINEIS NEXUS */
+
+.login button {
+  background: linear-gradient(135deg, #075568, #087e88);
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  padding: 13px 18px;
+  margin: 6px 5px 6px 0;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 3px 8px rgba(7, 85, 104, 0.15);
+}
+
+.login button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(7, 85, 104, 0.22);
+}
+
+.login button:active {
+  transform: scale(0.97);
+                             }
+    /* CAMPOS DE PREENCHIMENTO NEXUS */
+
+.login input,
+.login textarea,
+.login select {
+  width: 100%;
+  padding: 13px 15px;
+  border: 1px solid #d5e0e8;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #1e293b;
+  font-size: 15px;
+  outline: none;
+  margin: 6px 0 14px;
+  transition: all 0.2s ease;
+}
+
+.login input:focus,
+.login textarea:focus,
+.login select:focus {
+  border-color: #087e88;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(8, 126, 136, 0.12);
+}
+
+.login textarea {
+  min-height: 110px;
+  resize: vertical;
+  }
+    /* BOAS-VINDAS NEXUS */
+
+.login:has(.menu-lateral) > p {
+  color: #334155;
+  font-size: 16px;
+  font-weight: 600;
+  margin: 20px 0;
+}
   </style>
 </head>
 <body>
@@ -263,12 +387,21 @@ async function mostrarPainel() {
 
     ${mostrarPortaria ? `
       <div id="painelPortaria" style="
-  border: 1px solid #ccc;
-  border-radius: 10px;
-  padding: 15px;
-  margin: 15px 0;
+  background: #ffffff;
+  border: 1px solid #dce6ed;
+  border-radius: 16px;
+  padding: 24px;
+  margin: 20px 0;
+  box-shadow: 0 6px 20px rgba(15, 45, 65, 0.08);
+"
+        <h2 style="
+  color: #075568;
+  font-size: 22px;
+  font-weight: 700;
+  margin: 0 0 12px;
 ">
-        <h2>Painel da Portaria</h2>
+  Painel da Portaria
+</h2>
         <p>Rotinas operacionais da portaria.</p>
 
         <button id="registrar">Registrar ocorrência</button>
@@ -285,12 +418,21 @@ async function mostrarPainel() {
 
     ${mostrarVigia ? `
       <div id="painelVigia" style="
-  border: 1px solid #ccc;
-  border-radius: 10px;
-  padding: 15px;
-  margin: 15px 0;
+  background: #ffffff;
+  border: 1px solid #dce6ed;
+  border-radius: 16px;
+  padding: 24px;
+  margin: 20px 0;
+  box-shadow: 0 6px 20px rgba(15, 45, 65, 0.08);
+"
+        <h2 style="
+  color: #075568;
+  font-size: 22px;
+  font-weight: 700;
+  margin: 0 0 12px;
 ">
-        <h2>Painel do Vigia</h2>
+  Painel do Vigia 
+</h2>
         <p>Rotinas operacionais da Vigilância.</p>
 
         <button id="registrarVigia">
@@ -309,12 +451,21 @@ async function mostrarPainel() {
 
     ${mostrarSupervisor ? `
       <div id="painelSupervisor" style="
-  border: 1px solid #ccc;
-  border-radius: 10px;
-  padding: 15px;
-  margin: 15px 0;
+  background: #ffffff;
+  border: 1px solid #dce6ed;
+  border-radius: 16px;
+  padding: 24px;
+  margin: 20px 0;
+  box-shadow: 0 6px 20px rgba(15, 45, 65, 0.08);
+"
+        <h2 style="
+  color: #075568;
+  font-size: 22px;
+  font-weight: 700;
+  margin: 0 0 12px;
 ">
-        <h2>Painel do Supervisor</h2>
+  Painel do Supervisor 
+</h2>
         <p>Rotinas operacionais da Supervisão.</p>
 
         <button id="registrarSupervisor">
@@ -341,12 +492,21 @@ async function mostrarPainel() {
 
     ${acessoAdministrativo ? `
       <div id="painelAdministrativo" style="
-  border: 1px solid #ccc;
-  border-radius: 10px;
-  padding: 15px;
-  margin: 15px 0;
+  background: #ffffff;
+  border: 1px solid #dce6ed;
+  border-radius: 16px;
+  padding: 24px;
+  margin: 20px 0;
+  box-shadow: 0 6px 20px rgba(15, 45, 65, 0.08);
+"
+        <h2 style="
+  color: #075568;
+  font-size: 22px;
+  font-weight: 700;
+  margin: 0 0 12px;
 ">
-        <h2>Painel Administrativo</h2>
+  Painel Administrativo 
+</h2>
         <p>Gerenciamento e controle administrativo.</p>
 
         <button id="administracaoUsuarios">
@@ -381,16 +541,25 @@ async function mostrarPainel() {
     'painelAdministrativo'
   ];
 
-  function selecionarPainelNexus(idSelecionado) {
-    paineisNexus.forEach(id => {
-      const painel = document.getElementById(id);
+  
+function selecionarPainelNexus(idSelecionado) {
+  paineisNexus.forEach(id => {
+    const painel = document.getElementById(id);
 
-      if (painel) {
-        painel.style.display =
-          id === idSelecionado ? 'block' : 'none';
-      }
+    if (painel) {
+      painel.style.display =
+        id === idSelecionado ? 'block' : 'none';
+    }
+  });
+
+  document.querySelectorAll('.menu-lateral a')
+    .forEach(link => {
+      const id = link.getAttribute('href').substring(1);
+
+      link.classList.toggle('ativo', id === idSelecionado);
     });
-  }
+}
+
 
   document.querySelectorAll('.menu-lateral a')
     .forEach(link => {
