@@ -463,6 +463,135 @@ body:has(.menu-lateral) {
   background: #087e88;
   color: #fff;
     }
+    
+/* =================================
+   NEXUS - CABEÇALHO PROFISSIONAL
+================================= */
+
+.nexus-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  width: 100%;
+  padding: 22px 26px;
+  margin-bottom: 25px;
+  background: linear-gradient(135deg, #073b4c, #087e88);
+  border-radius: 18px;
+  color: #ffffff;
+  box-shadow: 0 8px 24px rgba(0, 50, 60, 0.16);
+}
+
+.nexus-marca {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.nexus-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+  border-radius: 15px;
+  background: #ffffff;
+  color: #087e88;
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.nexus-marca h1 {
+  margin: 0;
+  color: #ffffff;
+  font-size: 23px;
+}
+
+.nexus-marca p {
+  margin: 5px 0 0;
+  color: #d6eeee;
+  font-size: 12px;
+}
+
+.nexus-identificacao {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 14px;
+  background: rgba(255,255,255,0.10);
+}
+
+.nexus-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #087e88;
+  font-weight: 800;
+}
+
+.nexus-dados {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nexus-dados strong {
+  color: #ffffff;
+  font-size: 15px;
+}
+
+.nexus-dados > span:not(.nexus-status) {
+  color: #e0f2f2;
+  font-size: 12px;
+}
+
+.nexus-status {
+  color: #9ff0c0;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.nexus-detalhes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 4px;
+  color: #d6eeee;
+  font-size: 11px;
+}
+
+/* ADAPTAÇÃO PARA CELULAR */
+
+@media (max-width: 600px) {
+  .nexus-cabecalho {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 18px;
+    gap: 16px;
+  }
+
+  .nexus-marca h1 {
+    font-size: 20px;
+  }
+
+  .nexus-identificacao {
+    width: 100%;
+  }
+
+  .nexus-detalhes {
+    flex-direction: column;
+    gap: 4px;
+  }
+  }
+  
   </style>
 </head>
 <body>
@@ -666,7 +795,7 @@ async function mostrarPainel() {
 
   const { data: perfil, error: erroPerfil } = await supabase
     .from('perfis')
-    .select('funcao, ativo')
+    .select('id, nome, funcao, ativo, turno')
     .eq('auth_user_id', user.id)
     .maybeSingle();
 
@@ -699,9 +828,54 @@ async function mostrarPainel() {
 
   const mostrarSupervisor =
     ['supervisor', 'admin', 'sindico'].includes(funcao);
+  const nomeFuncionario = perfil.nome || user.email || 'Funcionário';
+
+const cargosNexus = {
+  porteiro: 'Porteiro',
+  vigia: 'Vigia',
+  supervisor: 'Supervisor',
+  admin: 'Administrador',
+  sindico: 'Síndico'
+};
+
+const cargoFuncionario = cargosNexus[perfil.funcao] || perfil.funcao;
+
+const turnoFuncionario = perfil.turno || 'Não informado';
+
+const escaparNexus = (valor) => String(valor).replace(/[&<>"']/g, caractere => ({
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#039;'
+})[caractere]);
 
   tela.innerHTML = `
-    <div class="logo">NX</div>
+    
+<header class="nexus-cabecalho">
+  <div class="nexus-marca">
+    <div class="nexus-logo">NX</div>
+    <div>
+      <h1>NEXUS Gestão</h1>
+      <p>Sistema de Gestão de Ocorrências</p>
+    </div>
+  </div>
+
+  <div class="nexus-identificacao">
+    <div class="nexus-avatar">NX</div>
+
+    <div class="nexus-dados">
+      <span class="nexus-status">● Funcionário conectado</span>
+      <strong>${escaparNexus(nomeFuncionario)}</strong>
+      <span>${escaparNexus(cargoFuncionario)}</span>
+      <div class="nexus-detalhes">
+        <span>Plantão: ${escaparNexus(nomePlantao)}</span>
+        <span>Turno: ${escaparNexus(turnoFuncionario)}</span>
+      </div>
+    </div>
+  </div>
+</header>
+
 <h1>NEXUS Gestão</h1>
 <div class="subtitulo">Sistema Inteligente de Gestão Operacional</div>
 
