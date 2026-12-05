@@ -1081,8 +1081,12 @@ const escaparNexus = (valor) => String(valor).replace(/[&<>"']/g, caractere => (
         <p>Gerenciamento e controle administrativo.</p>
 
         <button id="administracaoUsuarios">
-          Administração de Usuários
-        </button>
+  Administração de Usuários
+</button>
+
+<button id="abrirPermutas">
+  Permutas
+</button>
       </div>
     ` : ''}
 
@@ -1206,9 +1210,12 @@ function selecionarPainelNexus(idSelecionado) {
     }
 
   if (acessoAdministrativo) {
-    document.getElementById('administracaoUsuarios')
-      .addEventListener('click', mostrarAdministracaoUsuarios);
-  }
+  document.getElementById('administracaoUsuarios')
+    .addEventListener('click', mostrarAdministracaoUsuarios);
+
+  document.getElementById('abrirPermutas')
+    .addEventListener('click', mostrarPermutas);
+    }
 
   document.getElementById('sair')
     .addEventListener('click', async () => {
@@ -1615,6 +1622,50 @@ async function mostrarAdministracaoUsuarios() {
     .addEventListener('click', mostrarPainel);
 }
 
+async function mostrarPermutas() {
+  const tela = document.querySelector('.login');
+
+  tela.innerHTML = `
+    <div class="logo">NX</div>
+    <h1>Gestão de Permutas</h1>
+    <div class="subtitulo">NEXUS Gestão</div>
+
+    <div id="conteudoPermutas">
+
+      <p>Gerenciamento de permutas entre funcionários.</p>
+
+      <button id="cadastrarPermuta">
+        Registrar permuta
+      </button>
+
+      <button id="consultarPermutas">
+        Consultar permutas
+      </button>
+
+      <button id="autorizarPermutas">
+        Autorizar permutas
+      </button>
+
+    </div>
+
+    <button id="voltarPermutas">
+      Voltar ao painel
+    </button>
+  `;
+
+  document.getElementById('cadastrarPermuta')
+    .addEventListener('click', mostrarFormularioPermuta);
+
+  document.getElementById('consultarPermutas')
+    .addEventListener('click', consultarPermutas);
+
+  document.getElementById('autorizarPermutas')
+    .addEventListener('click', mostrarAutorizacaoPermutas);
+
+  document.getElementById('voltarPermutas')
+    .addEventListener('click', mostrarPainel);
+    }
+    
 
 async function mostrarListaFuncionarios() {
   const tela = document.querySelector('.login');
