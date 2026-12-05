@@ -1990,36 +1990,19 @@ async function consultarPermutas() {
   };
 
   try {
-    lista.innerHTML = '<p>Testando conexão com as permutas...</p>';
-    setTimeout(() => {
-  lista.innerHTML = '<p>O JavaScript continua funcionando, mas a consulta não terminou.</p>';
-}, 3000);
+  lista.innerHTML = '<p>Carregando permutas...</p>';
 
-console.log('NEXUS: iniciando teste do Supabase');
+  const { data: permutas, error } = await supabase
+    .from('permutas')
+    .select('*')
+    .order('solicitado_em', { ascending: false });
 
-if (!supabase) {
-  throw new Error('O cliente Supabase não está inicializado.');
-}
+  if (error) throw error;
 
-lista.innerHTML = '<p>Cliente Supabase inicializado. Testando autenticação...</p>';
-
-const testeAuth = await Promise.race([
-  supabase.auth.getSession(),
-  new Promise((_, reject) =>
-    setTimeout(() => reject(
-      new Error('O Supabase não respondeu ao teste de autenticação em 10 segundos.')
-    ), 10000)
-  )
-]);
-
-if (testeAuth.error) throw testeAuth.error;
-
-lista.innerHTML = `
-  <p style="color:green;">Cliente Supabase respondeu!</p>
-  <p>Sessão encontrada: ${testeAuth.data.session ? 'SIM' : 'NÃO'}</p>
-`;
-      return;
-    }
+  if (!permutas || permutas.length === 0) {
+    lista.innerHTML = '<p>Nenhuma permuta cadastrada.</p>';
+    return;
+  }
 
     const idsFuncionarios = [...new Set(
       permutas.flatMap(p => [
