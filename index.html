@@ -1991,6 +1991,9 @@ async function consultarPermutas() {
 
   try {
     lista.innerHTML = '<p>Testando conexão com as permutas...</p>';
+    setTimeout(() => {
+  lista.innerHTML = '<p>O JavaScript continua funcionando, mas a consulta não terminou.</p>';
+}, 3000);
 
 const resultadoConsulta = await Promise.race([
   supabase
