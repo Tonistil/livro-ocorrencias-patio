@@ -2002,9 +2002,9 @@ async function consultarPermutas() {
   }, 10000);
 
   const { data: permutas, error } = await supabase
-    .from('permutas')
-    .select('*')
-    .order('solicitado_em', { ascending: false });
+  .from('plantoes')
+  .select('id')
+  .limit(1);
 
   clearTimeout(temporizador);
 
