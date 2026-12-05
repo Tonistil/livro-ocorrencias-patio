@@ -1992,19 +1992,55 @@ async function consultarPermutas() {
   lista.innerHTML = '<p>Testando comunicação direta com Supabase...</p>';
 
 try {
-  const { data: permutas, error } = await supabase
-  .from('permutas')
-  .select('*')
-  .order('solicitado_em', { ascending: false });
+  const { data: { session }, error: erroSessao } =
+    await supabase.auth.getSession();
 
-if (error) throw error;
+  if (erroSessao) throw erroSessao;
 
-if (!permutas || permutas.length === 0) {
-  lista.innerHTML = '<p>Nenhuma permuta cadastrada.</p>';
-  return;
+  if (!session) {
+    throw new Error('Não existe sessão autenticada.');
   }
 
-    const idsFuncionarios = [...new Set(
+  const controlador = new AbortController();
+
+  const temporizador = setTimeout(() => {
+    controlador.abort();
+  }, 10000);
+
+  try {
+    const resposta = await fetch(
+      `${SUPABASE_URL}/rest/v1/permutas?select=id&limit=1`,
+      {
+        method: 'GET',
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${session.access_token}`
+        },
+        signal: controlador.signal
+      }
+    );
+
+    const resultado = await resposta.text();
+
+    lista.innerHTML = `
+      <p>Status HTTP: ${resposta.status}</p>
+      <pre style="white-space:pre-wrap;word-break:break-word;">
+        ${escaparNexus(resultado)}
+      </pre>
+    `;
+  } finally {
+    clearTimeout(temporizador);
+  }
+
+} catch (erro) {
+  lista.innerHTML = `
+    <p style="color:red;">
+      Erro no teste: ${escaparNexus(erro.message)}
+    </p>
+  `;
+}
+
+return;
       permutas.flatMap(p => [
         p.funcionario_solicitante_id,
         p.funcionario_companheiro_id,
