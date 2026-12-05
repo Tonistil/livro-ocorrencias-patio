@@ -1941,6 +1941,7 @@ async function mostrarFormularioPermuta() {
   }
     }
 
+
 async function consultarPermutas() {
   const tela = document.querySelector('.login');
 
@@ -1989,59 +1990,31 @@ async function consultarPermutas() {
     cancelada: 'Cancelada'
   };
 
-  lista.innerHTML = '<p>Testando comunicação direta com Supabase...</p>';
-
-try {
-  const { data: { session }, error: erroSessao } =
-    await supabase.auth.getSession();
-
-  if (erroSessao) throw erroSessao;
-
-  if (!session) {
-    throw new Error('Não existe sessão autenticada.');
-  }
-
-  const controlador = new AbortController();
-
-  const temporizador = setTimeout(() => {
-    controlador.abort();
-  }, 10000);
+  lista.innerHTML = '<p>Carregando permutas...</p>';
 
   try {
-    const resposta = await fetch(
-      `${SUPABASE_URL}/rest/v1/permutas?select=id&limit=1`,
-      {
-        method: 'GET',
-        headers: {
-          apikey: SUPABASE_KEY,
-          Authorization: `Bearer ${session.access_token}`
-        },
-        signal: controlador.signal
-      }
-    );
+    const { data: permutas, error } = await supabase
+      .from('permutas')
+      .select('*')
+      .order('solicitado_em', { ascending: false });
 
-    const resultado = await resposta.text();
+    if (error) throw error;
 
-    lista.innerHTML = `
-      <p>Status HTTP: ${resposta.status}</p>
-      <pre style="white-space:pre-wrap;word-break:break-word;">
-        ${escaparNexus(resultado)}
-      </pre>
-    `;
-  } finally {
-    clearTimeout(temporizador);
-  }
+    if (!permutas || permutas.length === 0) {
+      lista.innerHTML = '<p>Nenhuma permuta cadastrada.</p>';
+      return;
+    }
 
-} catch (erro) {
-  lista.innerHTML = `
-    <p style="color:red;">
-      Erro no teste: ${escaparNexus(erro.message)}
-    </p>
-  `;
-}
+    // IDENTIFICAR OS FUNCIONÁRIOS
+    const idsFuncionarios = [...new Set(
+      permutas.flatMap(p => [
+        p.funcionario_solicitante_id,
+        p.funcionario_companheiro_id,
+        p.autorizado_por
+      ]).filter(Boolean)
+    )];
 
-return;
-
+    // IDENTIFICAR OS PLANTÕES
     const idsPlantoes = [...new Set(
       permutas.flatMap(p => [
         p.plantao_solicitante_id,
@@ -2049,6 +2022,7 @@ return;
       ]).filter(Boolean)
     )];
 
+    // BUSCAR FUNCIONÁRIOS
     const { data: funcionarios, error: erroFuncionarios } =
       await supabase
         .from('perfis')
@@ -2057,6 +2031,7 @@ return;
 
     if (erroFuncionarios) throw erroFuncionarios;
 
+    // BUSCAR PLANTÕES
     const { data: plantoes, error: erroPlantoes } =
       await supabase
         .from('plantoes')
@@ -2065,18 +2040,21 @@ return;
 
     if (erroPlantoes) throw erroPlantoes;
 
+    // ORGANIZAR FUNCIONÁRIOS
     const mapaFuncionarios = {};
 
     (funcionarios || []).forEach(f => {
       mapaFuncionarios[f.id] = f;
     });
 
+    // ORGANIZAR PLANTÕES
     const mapaPlantoes = {};
 
     (plantoes || []).forEach(p => {
       mapaPlantoes[p.id] = p;
     });
 
+    // MONTAR CARTÕES DAS PERMUTAS
     lista.innerHTML = permutas.map(p => {
       const primeiro =
         mapaFuncionarios[p.funcionario_solicitante_id];
@@ -2189,7 +2167,11 @@ return;
       </p>
     `;
   }
-    }
+}
+
+
+  
+
     
 window.mostrarAutorizacaoPermutas = async function() {
   const tela = document.querySelector('.login');
