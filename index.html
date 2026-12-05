@@ -2161,6 +2161,355 @@ async function consultarPermutas() {
   }
     }
     
+async function mostrarAutorizacaoPermutas() {
+  const tela = document.querySelector('.login');
+
+  tela.innerHTML = `
+    <div class="logo">NX</div>
+    <h1>Gerenciamento de Permutas</h1>
+    <div class="subtitulo">Autorizações e acompanhamento</div>
+
+    <div id="listaAutorizacaoPermutas">
+      <p>Carregando permutas...</p>
+    </div>
+
+    <button id="voltarAutorizacaoPermutas">
+      Voltar
+    </button>
+  `;
+
+  document.getElementById('voltarAutorizacaoPermutas')
+    .addEventListener('click', mostrarPermutas);
+
+  const { data: permutas, error } = await supabase
+    .from('permutas')
+    .select('*')
+    .order('solicitado_em', { ascending: false });
+
+  const lista = document.getElementById('listaAutorizacaoPermutas');
+
+  if (error) {
+    lista.innerHTML = '<p>Erro ao carregar as permutas.</p>';
+    console.error(error);
+    return;
+  }
+
+  if (!permutas || permutas.length === 0) {
+    lista.innerHTML = '<p>Nenhuma permuta cadastrada.</p>';
+    return;
+  }
+
+  const idsFuncionarios = [
+    ...new Set(permutas.flatMap(p => [
+      p.funcionario_solicitante_id,
+      p.funcionario_companheiro_id,
+      p.autorizado_por,
+      p.cancelado_por
+    ]).filter(Boolean))
+  ];
+
+  const idsPlantoes = [
+    ...new Set(permutas.flatMap(p => [
+      p.plantao_solicitante_id,
+      p.plantao_companheiro_id
+    ]))
+  ];
+
+  const { data: funcionarios } = await supabase
+    .from('perfis')
+    .select('id, nome')
+    .in('id', idsFuncionarios);
+
+  const { data: plantoes } = await supabase
+    .from('plantoes')
+    .select('id, nome')
+    .in('id', idsPlantoes);
+
+  const mapaFuncionarios = Object.fromEntries(
+    (funcionarios || []).map(f => [f.id, f.nome])
+  );
+
+  const mapaPlantoes = Object.fromEntries(
+    (plantoes || []).map(p => [p.id, p.nome])
+  );
+
+  const { data: { user } } = await supabase.auth.getUser();
+
+if (!user) {
+  lista.innerHTML = '<p>Sessão não encontrada. Faça login novamente.</p>';
+  return;
+}
+
+const { data: perfilAtual, error: erroPerfil } = await supabase
+  .from('perfis')
+  .select('funcao')
+  .eq('auth_user_id', user.id)
+  .single();
+
+if (erroPerfil || !perfilAtual) {
+  console.error(erroPerfil);
+  lista.innerHTML = '<p>Não foi possível identificar seu perfil.</p>';
+  return;
+  }
+  
+  const podeGerenciar = ['admin', 'sindico'].includes(
+    String(perfilAtual.funcao).toLowerCase()
+  );
+
+  lista.innerHTML = permutas.map(p => {
+    const solicitante = mapaFuncionarios[p.funcionario_solicitante_id] || 'Funcionário';
+    const companheiro = mapaFuncionarios[p.funcionario_companheiro_id] || 'Funcionário';
+
+    const plantaoSolicitante = mapaPlantoes[p.plantao_solicitante_id] || 'Plantão';
+    const plantaoCompanheiro = mapaPlantoes[p.plantao_companheiro_id] || 'Plantão';
+
+    const status = String(p.status || '').replaceAll('_', ' ');
+
+    let botoes = '';
+
+    if (podeGerenciar && p.status === 'pendente') {
+      botoes = `
+        <button onclick="autorizarPermutaNexus('${p.id}')">
+          Autorizar
+        </button>
+
+        <button onclick="cancelarPermutaPendenteNexus('${p.id}')">
+          Cancelar
+        </button>
+      `;
+    }
+
+    if (
+      podeGerenciar &&
+      ['autorizada', 'em_andamento', 'aguardando_compensacao'].includes(p.status)
+    ) {
+      botoes = `
+        <button onclick="alterarCompensacaoNexus('${p.id}', '${p.data_compensacao}')">
+          Alterar data da compensação
+        </button>
+
+        <button onclick="cancelarPermutaAutorizadaNexus('${p.id}')">
+          Cancelar permuta
+        </button>
+      `;
+    }
+
+    return `
+      <div class="cartao-permuta">
+        <h3>${escaparNexus(solicitante)} ↔ ${escaparNexus(companheiro)}</h3>
+
+        <p><strong>Plantão de origem:</strong>
+          ${escaparNexus(plantaoSolicitante)}
+        </p>
+
+        <p><strong>Plantão de destino:</strong>
+          ${escaparNexus(plantaoCompanheiro)}
+        </p>
+
+        <p><strong>Primeiro dia:</strong>
+          ${escaparNexus(p.data_primeiro_dia)}
+        </p>
+
+        <p><strong>Compensação:</strong>
+          ${escaparNexus(p.data_compensacao)}
+        </p>
+
+        <p><strong>Status:</strong>
+          ${escaparNexus(status)}
+        </p>
+
+        ${botoes}
+
+        <button onclick="consultarHistoricoPermutaNexus('${p.id}')">
+          Histórico de datas
+        </button>
+      </div>
+      <hr>
+    `;
+  }).join('');
+    }
+
+    
+async function autorizarPermutaNexus(id) {
+  if (!confirm('Deseja autorizar esta permuta?')) return;
+
+  const { error } = await supabase.rpc('autorizar_permuta', {
+    p_permuta_id: id
+  });
+
+  if (error) {
+    console.error(error);
+    notificarNexus('Não foi possível autorizar a permuta.', 'erro');
+    return;
+  }
+
+  notificarNexus('Permuta autorizada com sucesso!', 'sucesso');
+  await mostrarAutorizacaoPermutas();
+}
+
+
+async function cancelarPermutaPendenteNexus(id) {
+  if (!confirm('Deseja cancelar esta permuta pendente?')) return;
+
+  const { error } = await supabase.rpc('cancelar_permuta_pendente', {
+    p_permuta_id: id
+  });
+
+  if (error) {
+    console.error(error);
+    notificarNexus('Não foi possível cancelar a permuta.', 'erro');
+    return;
+  }
+
+  notificarNexus('Permuta pendente cancelada.', 'sucesso');
+  await mostrarAutorizacaoPermutas();
+    }
+
+    
+async function cancelarPermutaAutorizadaNexus(id) {
+  const motivo = prompt(
+    'Informe o motivo do cancelamento desta permuta:'
+  );
+
+  if (motivo === null) return;
+
+  if (!motivo.trim()) {
+    notificarNexus('O motivo do cancelamento é obrigatório.', 'erro');
+    return;
+  }
+
+  if (!confirm('Confirma o cancelamento desta permuta?')) return;
+
+  const { error } = await supabase.rpc(
+    'cancelar_permuta_autorizada',
+    {
+      p_permuta_id: id,
+      p_motivo: motivo.trim()
+    }
+  );
+
+  if (error) {
+    console.error(error);
+    notificarNexus('Não foi possível cancelar a permuta.', 'erro');
+    return;
+  }
+
+  notificarNexus('Permuta cancelada com sucesso!', 'sucesso');
+
+  await mostrarAutorizacaoPermutas();
+    }
+
+    
+async function alterarCompensacaoNexus(id, dataAtual) {
+  const novaData = prompt(
+    'Informe a nova data da compensação (AAAA-MM-DD):',
+    dataAtual
+  );
+
+  if (novaData === null) return;
+
+  const dataLimpa = novaData.trim();
+
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dataLimpa)) {
+    notificarNexus('Informe a data no formato AAAA-MM-DD.', 'erro');
+    return;
+  }
+
+  if (dataLimpa === dataAtual) {
+    notificarNexus('A nova data deve ser diferente da atual.', 'erro');
+    return;
+  }
+
+  const motivo = prompt(
+    'Informe o motivo da alteração (opcional):'
+  );
+
+  if (motivo === null) return;
+
+  if (!confirm(
+    `Confirma a alteração da compensação de ${dataAtual} para ${dataLimpa}?`
+  )) return;
+
+  const { error } = await supabase.rpc(
+    'alterar_data_compensacao_permuta',
+    {
+      p_permuta_id: id,
+      p_nova_data: dataLimpa,
+      p_motivo: motivo.trim() || null
+    }
+  );
+
+  if (error) {
+    console.error(error);
+    notificarNexus('Não foi possível alterar a data.', 'erro');
+    return;
+  }
+
+  notificarNexus('Data da compensação alterada com sucesso!', 'sucesso');
+
+  await mostrarAutorizacaoPermutas();
+    }
+    
+    
+async function consultarHistoricoPermutaNexus(id) {
+  const { data: historico, error } = await supabase
+    .from('historico_permutas_datas')
+    .select('*')
+    .eq('permuta_id', id)
+    .order('alterado_em', { ascending: false });
+
+  if (error) {
+    console.error(error);
+    notificarNexus('Erro ao consultar o histórico.', 'erro');
+    return;
+  }
+
+  if (!historico || historico.length === 0) {
+    alert('Esta permuta ainda não possui alterações de data.');
+    return;
+  }
+
+  const ids = [
+    ...new Set(historico.map(item => item.alterado_por))
+  ];
+
+  const { data: funcionarios, error: erroFuncionarios } = await supabase
+    .from('perfis')
+    .select('id, nome')
+    .in('id', ids);
+
+  if (erroFuncionarios) {
+    console.error(erroFuncionarios);
+    notificarNexus('Não foi possível identificar quem fez as alterações.', 'erro');
+    return;
+  }
+
+  const nomes = Object.fromEntries(
+    (funcionarios || []).map(f => [f.id, f.nome])
+  );
+
+  const detalhes = historico.map((item, indice) => {
+    const nome = nomes[item.alterado_por] || 'Funcionário não identificado';
+
+    const dataHora = new Date(item.alterado_em).toLocaleString('pt-BR');
+
+    return `
+${indice + 1}ª ALTERAÇÃO
+
+Data anterior: ${item.data_anterior}
+Nova data: ${item.nova_data}
+Alterado por: ${nome}
+Quando: ${dataHora}
+Motivo: ${item.motivo || 'Não informado'}
+    `;
+  });
+
+  alert(
+    'HISTÓRICO DE ALTERAÇÕES DA PERMUTA\n\n' +
+    detalhes.join('\n--------------------------\n')
+  );
+    }
+    
 
 async function mostrarListaFuncionarios() {
   const tela = document.querySelector('.login');
