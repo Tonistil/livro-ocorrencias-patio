@@ -1940,6 +1940,226 @@ async function mostrarFormularioPermuta() {
     mensagem.style.color = 'red';
   }
     }
+
+async function consultarPermutas() {
+  const tela = document.querySelector('.login');
+
+  tela.innerHTML = `
+    <div class="logo">NX</div>
+    <h1>Consultar Permutas</h1>
+    <div class="subtitulo">NEXUS Gestão</div>
+
+    <div id="listaPermutas">
+      <p>Carregando permutas...</p>
+    </div>
+
+    <button id="voltarConsultaPermutas">
+      Voltar
+    </button>
+  `;
+
+  document.getElementById('voltarConsultaPermutas')
+    .addEventListener('click', mostrarPermutas);
+
+  const lista = document.getElementById('listaPermutas');
+
+  function formatarData(data) {
+    if (!data) return 'Não informada';
+
+    const partes = data.split('-');
+
+    if (partes.length !== 3) return data;
+
+    return `${partes[2]}/${partes[1]}/${partes[0]}`;
+  }
+
+  function nomePlantao(plantao) {
+    if (!plantao) return 'Não identificado';
+
+    return plantao.nome || `Plantão ${plantao.numero}`;
+  }
+
+  const statusTexto = {
+    pendente: 'Pendente',
+    autorizada: 'Autorizada',
+    recusada: 'Recusada',
+    em_andamento: 'Em andamento',
+    aguardando_compensacao: 'Aguardando compensação',
+    concluida: 'Concluída',
+    cancelada: 'Cancelada'
+  };
+
+  try {
+    const { data: permutas, error } = await supabase
+      .from('permutas')
+      .select('*')
+      .order('solicitado_em', { ascending: false });
+
+    if (error) throw error;
+
+    if (!permutas || permutas.length === 0) {
+      lista.innerHTML = `
+        <p>Nenhuma permuta cadastrada.</p>
+      `;
+      return;
+    }
+
+    const idsFuncionarios = [...new Set(
+      permutas.flatMap(p => [
+        p.funcionario_solicitante_id,
+        p.funcionario_companheiro_id,
+        p.autorizado_por
+      ]).filter(Boolean)
+    )];
+
+    const idsPlantoes = [...new Set(
+      permutas.flatMap(p => [
+        p.plantao_solicitante_id,
+        p.plantao_companheiro_id
+      ]).filter(Boolean)
+    )];
+
+    const { data: funcionarios, error: erroFuncionarios } =
+      await supabase
+        .from('perfis')
+        .select('id, nome, funcao')
+        .in('id', idsFuncionarios);
+
+    if (erroFuncionarios) throw erroFuncionarios;
+
+    const { data: plantoes, error: erroPlantoes } =
+      await supabase
+        .from('plantoes')
+        .select('id, nome, numero')
+        .in('id', idsPlantoes);
+
+    if (erroPlantoes) throw erroPlantoes;
+
+    const mapaFuncionarios = {};
+
+    (funcionarios || []).forEach(f => {
+      mapaFuncionarios[f.id] = f;
+    });
+
+    const mapaPlantoes = {};
+
+    (plantoes || []).forEach(p => {
+      mapaPlantoes[p.id] = p;
+    });
+
+    lista.innerHTML = permutas.map(p => {
+      const primeiro =
+        mapaFuncionarios[p.funcionario_solicitante_id];
+
+      const segundo =
+        mapaFuncionarios[p.funcionario_companheiro_id];
+
+      const autorizador =
+        mapaFuncionarios[p.autorizado_por];
+
+      const plantaoPrimeiro =
+        mapaPlantoes[p.plantao_solicitante_id];
+
+      const plantaoSegundo =
+        mapaPlantoes[p.plantao_companheiro_id];
+
+      const status =
+        statusTexto[p.status] || p.status || 'Não informado';
+
+      return `
+        <div class="card-permuta"
+          style="
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+          ">
+
+          <h3>Permuta</h3>
+
+          <p>
+            <strong>Primeiro funcionário:</strong>
+            ${escaparNexus(primeiro?.nome || 'Não identificado')}
+          </p>
+
+          <p>
+            <strong>Cargo:</strong>
+            ${escaparNexus(primeiro?.funcao || 'Não informado')}
+          </p>
+
+          <p>
+            <strong>Companheiro:</strong>
+            ${escaparNexus(segundo?.nome || 'Não identificado')}
+          </p>
+
+          <p>
+            <strong>Plantão do primeiro funcionário:</strong>
+            ${escaparNexus(nomePlantao(plantaoPrimeiro))}
+          </p>
+
+          <p>
+            <strong>Plantão do companheiro:</strong>
+            ${escaparNexus(nomePlantao(plantaoSegundo))}
+          </p>
+
+          <p>
+            <strong>Primeiro dia:</strong>
+            ${formatarData(p.data_primeiro_dia)}
+          </p>
+
+          <p>
+            <strong>Compensação:</strong>
+            ${formatarData(p.data_compensacao)}
+          </p>
+
+          <p>
+            <strong>Status:</strong>
+            ${escaparNexus(status)}
+          </p>
+
+          <p>
+            <strong>Registrada em:</strong>
+            ${p.solicitado_em
+              ? new Date(p.solicitado_em).toLocaleString('pt-BR')
+              : 'Não informado'}
+          </p>
+
+          ${autorizador ? `
+            <p>
+              <strong>Autorizada por:</strong>
+              ${escaparNexus(autorizador.nome)}
+            </p>
+          ` : ''}
+
+          ${p.observacao ? `
+            <p>
+              <strong>Observação:</strong>
+              ${escaparNexus(p.observacao)}
+            </p>
+          ` : ''}
+
+          ${p.motivo_recusa ? `
+            <p>
+              <strong>Motivo da recusa:</strong>
+              ${escaparNexus(p.motivo_recusa)}
+            </p>
+          ` : ''}
+
+        </div>
+      `;
+    }).join('');
+
+  } catch (erro) {
+    console.error('Erro ao consultar permutas:', erro);
+
+    lista.innerHTML = `
+      <p style="color:red;">
+        Não foi possível carregar as permutas:
+        ${escaparNexus(erro.message)}
+      </p>
+    `;
+  }
+    }
     
 
 async function mostrarListaFuncionarios() {
