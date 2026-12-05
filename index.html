@@ -1997,16 +1997,20 @@ async function consultarPermutas() {
 
 const resultadoConsulta = await Promise.race([
   supabase
-    .from('permutas')
-    .select('*')
-    .order('solicitado_em', { ascending: false }),
+    .from('perfis')
+    .select('id')
+    .limit(1),
 
   new Promise((_, reject) =>
     setTimeout(() => reject(
-      new Error('A consulta ao Supabase não respondeu em 10 segundos.')
+      new Error('A consulta de teste em perfis não respondeu em 10 segundos.')
     ), 10000)
   )
 ]);
+
+const { data: permutas, error } = resultadoConsulta;
+
+if (error) throw error;
 
 const { data: permutas, error } = resultadoConsulta;
     if (error) throw error;
