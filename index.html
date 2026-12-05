@@ -1992,13 +1992,31 @@ async function consultarPermutas() {
   try {
   lista.innerHTML = '<p>Carregando permutas...</p>';
 
-  const { data: permutas, error } = await supabase
+  lista.innerHTML = '<p>Consultando o banco de dados...</p>';
+
+const resultadoConsulta = await Promise.race([
+  supabase
     .from('permutas')
     .select('*')
-    .order('solicitado_em', { ascending: false });
+    .order('solicitado_em', { ascending: false }),
 
-  if (error) throw error;
+  new Promise(resolve =>
+    setTimeout(() => resolve({ tempoEsgotado: true }), 10000)
+  )
+]);
 
+if (resultadoConsulta.tempoEsgotado) {
+  lista.innerHTML = `
+    <p style="color:red;">
+      Tempo esgotado: o Supabase não respondeu à consulta de permutas.
+    </p>
+  `;
+  return;
+}
+
+const { data: permutas, error } = resultadoConsulta;
+
+if (error) throw error;
   if (!permutas || permutas.length === 0) {
     lista.innerHTML = '<p>Nenhuma permuta cadastrada.</p>';
     return;
