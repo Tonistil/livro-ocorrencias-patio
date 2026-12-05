@@ -919,10 +919,15 @@ const escaparNexus = (valor) => String(valor).replace(/[&<>"']/g, caractere => (
       <span class="nexus-status">● Funcionário conectado</span>
       <strong>${escaparNexus(nomeFuncionario)}</strong>
       <span>${escaparNexus(cargoFuncionario)}</span>
-      <div class="nexus-detalhes">
-        <span>Plantão: ${escaparNexus(nomePlantao)}</span>
-        <span>Turno: ${escaparNexus(turnoFuncionario)}</span>
-      </div>
+      ${['admin', 'sindico'].includes(String(perfil.funcao).toLowerCase())
+  ? ''
+  : `
+    <div class="nexus-detalhes">
+      <span>Plantão: ${escaparNexus(nomePlantao)}</span>
+      <span>Turno: ${escaparNexus(turnoFuncionario)}</span>
+    </div>
+  `
+}
     </div>
   </div>
 </header>
