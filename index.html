@@ -1666,6 +1666,281 @@ async function mostrarPermutas() {
     .addEventListener('click', mostrarPainel);
     }
     
+async function mostrarFormularioPermuta() {
+  const tela = document.querySelector('.login');
+
+  tela.innerHTML = `
+    <div class="logo">NX</div>
+    <h1>Registrar Permuta</h1>
+    <div class="subtitulo">NEXUS Gestão</div>
+
+    <div id="formularioPermuta">
+
+      <label>Primeiro funcionário</label>
+      <select id="funcionarioSolicitante">
+        <option value="">Carregando funcionários...</option>
+      </select>
+
+      <p id="plantaoSolicitanteInfo"></p>
+
+      <label>Segundo funcionário</label>
+      <select id="funcionarioCompanheiro">
+        <option value="">Selecione o funcionário</option>
+      </select>
+
+      <p id="plantaoCompanheiroInfo"></p>
+
+      <label>Data do primeiro dia</label>
+      <input type="date" id="dataPrimeiroDia">
+
+      <label>Data da compensação</label>
+      <input type="date" id="dataCompensacao">
+
+      <label>Observação</label>
+      <textarea id="observacaoPermuta"
+        placeholder="Observações sobre a permuta"></textarea>
+
+      <button id="salvarPermuta">
+        Registrar permuta
+      </button>
+
+      <p id="mensagemPermuta"></p>
+    </div>
+
+    <button id="voltarFormularioPermuta">
+      Voltar
+    </button>
+  `;
+
+  document.getElementById('voltarFormularioPermuta')
+    .addEventListener('click', mostrarPermutas);
+
+  const mensagem = document.getElementById('mensagemPermuta');
+
+  try {
+    const { data: { user }, error: erroLogin } =
+      await supabase.auth.getUser();
+
+    if (erroLogin || !user) {
+      throw new Error('Sessão não encontrada. Entre novamente.');
+    }
+
+    const { data: perfil, error: erroPerfil } = await supabase
+      .from('perfis')
+      .select('id, nome, funcao, ativo')
+      .eq('auth_user_id', user.id)
+      .eq('ativo', true)
+      .single();
+
+    if (erroPerfil || !perfil) {
+      throw new Error('Não foi possível identificar seu perfil.');
+    }
+
+    if (!['admin', 'sindico'].includes(
+      String(perfil.funcao).toLowerCase()
+    )) {
+      throw new Error('Somente administrador ou síndico pode registrar permutas.');
+    }
+
+    const { data: funcionarios, error: erroFuncionarios } =
+      await supabase
+        .from('perfis')
+        .select('id, nome, funcao')
+        .eq('ativo', true)
+        .in('funcao', ['porteiro', 'vigia', 'supervisor'])
+        .order('nome');
+
+    if (erroFuncionarios) throw erroFuncionarios;
+
+    const { data: vinculos, error: erroVinculos } =
+      await supabase
+        .from('plantao_usuarios')
+        .select('usuario_id, plantao_id')
+        .eq('ativo', true);
+
+    if (erroVinculos) throw erroVinculos;
+
+    const idsPlantoes = [...new Set(
+      (vinculos || []).map(v => v.plantao_id)
+    )];
+
+    let plantoes = [];
+
+    if (idsPlantoes.length > 0) {
+      const { data, error } = await supabase
+        .from('plantoes')
+        .select('id, nome, numero')
+        .in('id', idsPlantoes)
+        .eq('ativo', true);
+
+      if (error) throw error;
+      plantoes = data || [];
+    }
+
+    const funcionariosPorId = {};
+
+    (funcionarios || []).forEach(funcionario => {
+      const vinculosFuncionario = (vinculos || [])
+        .filter(v => v.usuario_id === funcionario.id);
+
+      const plantoesFuncionario = vinculosFuncionario
+        .map(v => plantoes.find(p => p.id === v.plantao_id))
+        .filter(Boolean);
+
+      funcionariosPorId[funcionario.id] = {
+        ...funcionario,
+        plantao: plantoesFuncionario.length === 1
+          ? plantoesFuncionario[0]
+          : null
+      };
+    });
+
+    const selectPrimeiro =
+      document.getElementById('funcionarioSolicitante');
+
+    const selectSegundo =
+      document.getElementById('funcionarioCompanheiro');
+
+    selectPrimeiro.innerHTML =
+      '<option value="">Selecione o primeiro funcionário</option>';
+
+    selectSegundo.innerHTML =
+      '<option value="">Selecione o segundo funcionário</option>';
+
+    (funcionarios || []).forEach(f => {
+      const option1 = document.createElement('option');
+      option1.value = f.id;
+      option1.textContent = `${f.nome} — ${f.funcao}`;
+      selectPrimeiro.appendChild(option1);
+
+      const option2 = document.createElement('option');
+      option2.value = f.id;
+      option2.textContent = `${f.nome} — ${f.funcao}`;
+      selectSegundo.appendChild(option2);
+    });
+
+    function mostrarPlantao(funcionarioId, elementoId) {
+      const funcionario = funcionariosPorId[funcionarioId];
+      const elemento = document.getElementById(elementoId);
+
+      if (!funcionario) {
+        elemento.textContent = '';
+        return;
+      }
+
+      if (!funcionario.plantao) {
+        elemento.textContent =
+          'Atenção: funcionário sem um único plantão permanente ativo.';
+        return;
+      }
+
+      elemento.textContent =
+        `Plantão permanente: ${funcionario.plantao.nome}`;
+    }
+
+    selectPrimeiro.addEventListener('change', () => {
+      mostrarPlantao(
+        selectPrimeiro.value,
+        'plantaoSolicitanteInfo'
+      );
+    });
+
+    selectSegundo.addEventListener('change', () => {
+      mostrarPlantao(
+        selectSegundo.value,
+        'plantaoCompanheiroInfo'
+      );
+    });
+
+    document.getElementById('salvarPermuta')
+      .addEventListener('click', async () => {
+
+        const primeiro = funcionariosPorId[selectPrimeiro.value];
+        const segundo = funcionariosPorId[selectSegundo.value];
+
+        const dataPrimeiroDia =
+          document.getElementById('dataPrimeiroDia').value;
+
+        const dataCompensacao =
+          document.getElementById('dataCompensacao').value;
+
+        const observacao =
+          document.getElementById('observacaoPermuta').value.trim();
+
+        if (!primeiro || !segundo) {
+          alert('Selecione os dois funcionários.');
+          return;
+        }
+
+        if (primeiro.id === segundo.id) {
+          alert('Selecione dois funcionários diferentes.');
+          return;
+        }
+
+        if (primeiro.funcao !== segundo.funcao) {
+          alert('A permuta só pode ocorrer entre funcionários do mesmo cargo.');
+          return;
+        }
+
+        if (!primeiro.plantao || !segundo.plantao) {
+          alert('Cada funcionário precisa ter exatamente um plantão permanente ativo.');
+          return;
+        }
+
+        if (primeiro.plantao.id === segundo.plantao.id) {
+          alert('Os funcionários precisam pertencer a plantões diferentes.');
+          return;
+        }
+
+        if (!dataPrimeiroDia || !dataCompensacao) {
+          alert('Informe as duas datas.');
+          return;
+        }
+
+        if (dataPrimeiroDia === dataCompensacao) {
+          alert('As datas precisam ser diferentes.');
+          return;
+        }
+
+        const botao = document.getElementById('salvarPermuta');
+        botao.disabled = true;
+        botao.textContent = 'Registrando...';
+
+        try {
+          const { data, error } = await supabase.rpc(
+            'registrar_permuta',
+            {
+              p_funcionario_solicitante: primeiro.id,
+              p_funcionario_companheiro: segundo.id,
+              p_plantao_solicitante: primeiro.plantao.id,
+              p_plantao_companheiro: segundo.plantao.id,
+              p_data_primeiro_dia: dataPrimeiroDia,
+              p_data_compensacao: dataCompensacao,
+              p_observacao: observacao || null
+            }
+          );
+
+          if (error) throw error;
+
+          alert('Permuta registrada com sucesso! Status: PENDENTE.');
+
+          await mostrarPermutas();
+
+        } catch (erro) {
+          console.error('Erro ao registrar permuta:', erro);
+          alert('Não foi possível registrar a permuta: ' + erro.message);
+          botao.disabled = false;
+          botao.textContent = 'Registrar permuta';
+        }
+      });
+
+  } catch (erro) {
+    console.error('Erro ao carregar formulário de permuta:', erro);
+    mensagem.textContent = erro.message;
+    mensagem.style.color = 'red';
+  }
+    }
+    
 
 async function mostrarListaFuncionarios() {
   const tela = document.querySelector('.login');
