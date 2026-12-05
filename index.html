@@ -2041,12 +2041,6 @@ try {
 }
 
 return;
-      permutas.flatMap(p => [
-        p.funcionario_solicitante_id,
-        p.funcionario_companheiro_id,
-        p.autorizado_por
-      ]).filter(Boolean)
-    )];
 
     const idsPlantoes = [...new Set(
       permutas.flatMap(p => [
