@@ -1991,10 +1991,10 @@ async function consultarPermutas() {
 
   try {
     const { data: permutas, error } = await supabase
-      .from('permutas')
-      .select('*')
-      .order('solicitado_em', { ascending: false });
-
+  .from('permutas')
+  .select('*')
+  .order('solicitado_em', { ascending: false })
+  .abortSignal(AbortSignal.timeout(10000));
     if (error) throw error;
 
     if (!permutas || permutas.length === 0) {
