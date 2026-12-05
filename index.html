@@ -1660,7 +1660,7 @@ async function mostrarPermutas() {
     .addEventListener('click', consultarPermutas);
 
   document.getElementById('autorizarPermutas')
-    .addEventListener('click', mostrarAutorizacaoPermutas);
+  .addEventListener('click', () => window.mostrarAutorizacaoPermutas());
 
   document.getElementById('voltarPermutas')
     .addEventListener('click', mostrarPainel);
@@ -2161,7 +2161,7 @@ async function consultarPermutas() {
   }
     }
     
-async function mostrarAutorizacaoPermutas() {
+window.mostrarAutorizacaoPermutas = async function() {
   const tela = document.querySelector('.login');
 
   tela.innerHTML = `
