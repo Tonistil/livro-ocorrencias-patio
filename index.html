@@ -813,6 +813,19 @@ function escaparNexus(valor) {
   })[caractere]);
 }
 
+function formatarDataNexus(valor) {
+  if (!valor) return 'Não informada';
+
+  const texto = String(valor).trim();
+  const partes = texto.match(/^(\d{4})[-/](\d{2})[-/](\d{2})/);
+
+  if (partes) {
+    return `${partes[3]}/${partes[2]}/${partes[1]}`;
+  }
+
+  return texto;
+    }
+
 async function mostrarPainel() {
   const tela = document.querySelector('.login');
 
@@ -2334,11 +2347,11 @@ if (erroPerfil || !perfilAtual) {
         </p>
 
         <p><strong>Primeiro dia:</strong>
-          ${escaparNexus(p.data_primeiro_dia)}
+          ${escaparNexus(formatarDataNexus(p.data_primeiro_dia))}
         </p>
 
         <p><strong>Compensação:</strong>
-          ${escaparNexus(p.data_compensacao)}
+          ${escaparNexus(formatarDataNexus(p.data_compensacao))}
         </p>
 
         <p><strong>Status:</strong>
