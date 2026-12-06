@@ -2265,13 +2265,13 @@ if (!user) {
   lista.innerHTML = '<p>Sessão não encontrada. Faça login novamente.</p>';
   return;
 }
-
+alert('Vai consultar o perfil do administrador.');
 const { data: perfilAtual, error: erroPerfil } = await supabase
   .from('perfis')
   .select('funcao')
   .eq('auth_user_id', user.id)
   .single();
-
+alert('Terminou a consulta do perfil do administrador.');
 if (erroPerfil || !perfilAtual) {
   console.error(erroPerfil);
   lista.innerHTML = '<p>Não foi possível identificar seu perfil.</p>';
