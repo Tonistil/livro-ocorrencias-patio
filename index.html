@@ -2281,7 +2281,9 @@ if (erroPerfil || !perfilAtual) {
   const podeGerenciar = ['admin', 'sindico'].includes(
     String(perfilAtual.funcao).toLowerCase()
   );
-
+alert('Perfil identificado: ' + perfilAtual.funcao);
+alert('Quantidade de permutas: ' + permutas.length);
+alert('Iniciando montagem dos cartões.');
   lista.innerHTML = permutas.map(p => {
     const solicitante = mapaFuncionarios[p.funcionario_solicitante_id] || 'Funcionário';
     const companheiro = mapaFuncionarios[p.funcionario_companheiro_id] || 'Funcionário';
