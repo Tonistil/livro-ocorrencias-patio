@@ -2209,7 +2209,8 @@ alert('A tela de autorização chegou antes da consulta.');
     .from('permutas')
     .select('*')
     .order('solicitado_em', { ascending: false });
-
+alert('A consulta ao Supabase terminou!');
+  
   const lista = document.getElementById('listaAutorizacaoPermutas');
 
   if (error) {
