@@ -2258,9 +2258,9 @@ alert('Terminou a consulta dos plantões.');
   const mapaPlantoes = Object.fromEntries(
     (plantoes || []).map(p => [p.id, p.nome])
   );
-
+alert('Vai verificar o usuário logado.');
   const { data: { user } } = await supabase.auth.getUser();
-
+alert('Terminou de verificar o usuário logado.');
 if (!user) {
   lista.innerHTML = '<p>Sessão não encontrada. Faça login novamente.</p>';
   return;
