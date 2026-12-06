@@ -2239,12 +2239,12 @@ alert('A consulta ao Supabase terminou!');
       p.plantao_companheiro_id
     ]))
   ];
-
+alert('Chegou na consulta dos funcionários.');
   const { data: funcionarios } = await supabase
     .from('perfis')
     .select('id, nome')
     .in('id', idsFuncionarios);
-
+alert('Terminou a consulta dos funcionários.');
   const { data: plantoes } = await supabase
     .from('plantoes')
     .select('id, nome')
