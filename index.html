@@ -1960,6 +1960,7 @@ async function consultarPermutas() {
   `;
 
   const lista = document.getElementById('listaPermutas');
+  alert('DIAGNÓSTICO: a função consultarPermutas iniciou.');
 
   document.getElementById('voltarConsultaPermutas')
     .addEventListener('click', mostrarPermutas);
@@ -2000,7 +2001,7 @@ async function consultarPermutas() {
 
   try {
     mostrarEtapa('ETAPA 1: Consultando permutas...');
-
+alert('DIAGNÓSTICO: chegou antes da consulta ao Supabase.');
     const { data: permutas, error } = await supabase
       .from('permutas')
       .select('*')
