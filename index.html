@@ -1992,13 +1992,22 @@ async function consultarPermutas() {
 
   lista.innerHTML = '<p>Carregando permutas...</p>';
 
-  try {
+    try {
+    console.log('[NEXUS DIAGNÓSTICO] Etapa 1: consultando permutas...');
+
     const { data: permutas, error } = await supabase
       .from('permutas')
       .select('*')
       .order('solicitado_em', { ascending: false });
 
+    console.log('[NEXUS DIAGNÓSTICO] Resultado permutas:', {
+      quantidade: permutas?.length,
+      erro: error
+    });
+
     if (error) throw error;
+
+    console.log('[NEXUS DIAGNÓSTICO] Etapa 1 concluída.');
 
     if (!permutas || permutas.length === 0) {
       lista.innerHTML = '<p>Nenhuma permuta cadastrada.</p>';
@@ -2029,7 +2038,14 @@ async function consultarPermutas() {
         .select('id, nome, funcao')
         .in('id', idsFuncionarios);
 
+        console.log('[NEXUS DIAGNÓSTICO] Resultado funcionários:', {
+      quantidade: funcionarios?.length,
+      erro: erroFuncionarios
+    });
+
     if (erroFuncionarios) throw erroFuncionarios;
+
+    console.log('[NEXUS DIAGNÓSTICO] Etapa 2 concluída.');
 
     // BUSCAR PLANTÕES
     const { data: plantoes, error: erroPlantoes } =
@@ -2038,7 +2054,14 @@ async function consultarPermutas() {
         .select('id, nome, numero')
         .in('id', idsPlantoes);
 
+        console.log('[NEXUS DIAGNÓSTICO] Resultado plantões:', {
+      quantidade: plantoes?.length,
+      erro: erroPlantoes
+    });
+
     if (erroPlantoes) throw erroPlantoes;
+
+    console.log('[NEXUS DIAGNÓSTICO] Etapa 3 concluída.');
 
     // ORGANIZAR FUNCIONÁRIOS
     const mapaFuncionarios = {};
