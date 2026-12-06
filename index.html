@@ -2203,7 +2203,8 @@ window.mostrarAutorizacaoPermutas = async function() {
 
   document.getElementById('voltarAutorizacaoPermutas')
     .addEventListener('click', mostrarPermutas);
-
+alert('A tela de autorização chegou antes da consulta.');
+  
   const { data: permutas, error } = await supabase
     .from('permutas')
     .select('*')
