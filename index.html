@@ -2280,6 +2280,7 @@ if (erroPerfil || !perfilAtual) {
     String(perfilAtual.funcao).toLowerCase()
   );
 
+  try {
   lista.innerHTML = permutas.map(p => {
     const solicitante = mapaFuncionarios[p.funcionario_solicitante_id] || 'Funcionário';
     const companheiro = mapaFuncionarios[p.funcionario_companheiro_id] || 'Funcionário';
@@ -2351,6 +2352,11 @@ if (erroPerfil || !perfilAtual) {
       <hr>
     `;
   }).join('');
+
+} catch (erro) {
+  console.error('Erro ao montar cartões:', erro);
+  lista.textContent = 'Erro ao montar cartões: ' + erro.message;
+}
 };
     
 async function autorizarPermutaNexus(id) {
