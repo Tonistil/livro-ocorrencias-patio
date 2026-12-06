@@ -2203,13 +2203,13 @@ window.mostrarAutorizacaoPermutas = async function() {
 
   document.getElementById('voltarAutorizacaoPermutas')
     .addEventListener('click', mostrarPermutas);
-alert('A tela de autorização chegou antes da consulta.');
+
   
   const { data: permutas, error } = await supabase
     .from('permutas')
     .select('*')
     .order('solicitado_em', { ascending: false });
-alert('A consulta ao Supabase terminou!');
+
   
   const lista = document.getElementById('listaAutorizacaoPermutas');
 
@@ -2239,18 +2239,16 @@ alert('A consulta ao Supabase terminou!');
       p.plantao_companheiro_id
     ]))
   ];
-alert('Chegou na consulta dos funcionários.');
   const { data: funcionarios } = await supabase
     .from('perfis')
     .select('id, nome')
     .in('id', idsFuncionarios);
-alert('Terminou a consulta dos funcionários.');
-  alert('Chegou na consulta dos plantões.');
+  
   const { data: plantoes } = await supabase
     .from('plantoes')
     .select('id, nome')
     .in('id', idsPlantoes);
-alert('Terminou a consulta dos plantões.');
+
   const mapaFuncionarios = Object.fromEntries(
     (funcionarios || []).map(f => [f.id, f.nome])
   );
@@ -2258,20 +2256,20 @@ alert('Terminou a consulta dos plantões.');
   const mapaPlantoes = Object.fromEntries(
     (plantoes || []).map(p => [p.id, p.nome])
   );
-alert('Vai verificar o usuário logado.');
+
   const { data: { user } } = await supabase.auth.getUser();
-alert('Terminou de verificar o usuário logado.');
+
 if (!user) {
   lista.innerHTML = '<p>Sessão não encontrada. Faça login novamente.</p>';
   return;
 }
-alert('Vai consultar o perfil do administrador.');
+
 const { data: perfilAtual, error: erroPerfil } = await supabase
   .from('perfis')
   .select('funcao')
   .eq('auth_user_id', user.id)
   .single();
-alert('Terminou a consulta do perfil do administrador.');
+
 if (erroPerfil || !perfilAtual) {
   console.error(erroPerfil);
   lista.innerHTML = '<p>Não foi possível identificar seu perfil.</p>';
@@ -2281,9 +2279,7 @@ if (erroPerfil || !perfilAtual) {
   const podeGerenciar = ['admin', 'sindico'].includes(
     String(perfilAtual.funcao).toLowerCase()
   );
-alert('Perfil identificado: ' + perfilAtual.funcao);
-alert('Quantidade de permutas: ' + permutas.length);
-alert('Iniciando montagem dos cartões.');
+
   lista.innerHTML = permutas.map(p => {
     const solicitante = mapaFuncionarios[p.funcionario_solicitante_id] || 'Funcionário';
     const companheiro = mapaFuncionarios[p.funcionario_companheiro_id] || 'Funcionário';
@@ -2355,8 +2351,7 @@ alert('Iniciando montagem dos cartões.');
       <hr>
     `;
   }).join('');
-    }
-alert('Cartões montados com sucesso!');
+}
     
 async function autorizarPermutaNexus(id) {
   if (!confirm('Deseja autorizar esta permuta?')) return;
