@@ -2245,11 +2245,12 @@ alert('Chegou na consulta dos funcionários.');
     .select('id, nome')
     .in('id', idsFuncionarios);
 alert('Terminou a consulta dos funcionários.');
+  alert('Chegou na consulta dos plantões.');
   const { data: plantoes } = await supabase
     .from('plantoes')
     .select('id, nome')
     .in('id', idsPlantoes);
-
+alert('Terminou a consulta dos plantões.');
   const mapaFuncionarios = Object.fromEntries(
     (funcionarios || []).map(f => [f.id, f.nome])
   );
