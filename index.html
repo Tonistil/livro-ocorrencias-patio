@@ -803,6 +803,16 @@ document.getElementById('loginForm').addEventListener('submit', async function(e
 });
 
 
+function escaparNexus(valor) {
+  return String(valor).replace(/[&<>"']/g, caractere => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#039;'
+  })[caractere]);
+}
+
 async function mostrarPainel() {
   const tela = document.querySelector('.login');
 
@@ -892,14 +902,6 @@ const cargosNexus = {
 const cargoFuncionario = cargosNexus[perfil.funcao] || perfil.funcao;
 
 const turnoFuncionario = perfil.turno || 'Não informado';
-
-const escaparNexus = (valor) => String(valor).replace(/[&<>"']/g, caractere => ({
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&#039;'
-})[caractere]);
 
   tela.innerHTML = `
     
