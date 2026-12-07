@@ -966,11 +966,7 @@ const turnoFuncionario = perfil.turno || 'Não informado';
       <span class="nexus-status">● Funcionário conectado</span>
       <strong>${escaparNexus(nomeFuncionario)}</strong>
       <span>${escaparNexus(cargoFuncionario)}</span>
-      ${['admin', 'sindico'].includes(String(perfil.funcao).toLowerCase())
-  ? ''
-  : `
     <div class="nexus-detalhes">
-
   ${!['admin', 'sindico'].includes(
     String(perfil.funcao).toLowerCase()
   ) ? `
