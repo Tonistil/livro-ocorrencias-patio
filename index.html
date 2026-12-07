@@ -826,7 +826,7 @@ function formatarDataNexus(valor) {
   return texto;
     }
 
-async function mostrarPainel() {
+ async function mostrarPainel() {
   const tela = document.querySelector('.login');
 
   const { data: { user }, error: erroLogin } =
@@ -900,10 +900,40 @@ if (erroVinculos) {
   const mostrarVigia =
     ['vigia', 'admin', 'sindico', 'supervisor'].includes(funcao);
 
-  const mostrarSupervisor =
+    const mostrarSupervisor =
     ['supervisor', 'admin', 'sindico'].includes(funcao);
-  const nomeFuncionario = perfil.nome || user.email || 'Funcionário';
 
+  // VERIFICAR SE O FUNCIONÁRIO TEM PERMUTA ATIVA
+  let temPermutaAtiva = false;
+
+  if (!acessoAdministrativo) {
+    const { data: permutasAtivas, error: erroPermutasAtivas } =
+      await supabase
+        .from('permutas')
+        .select('id, status')
+        .or(
+          `funcionario_solicitante_id.eq.${perfil.id},funcionario_companheiro_id.eq.${perfil.id}`
+        )
+        .in('status', [
+          'autorizada',
+          'em_andamento',
+          'aguardando_compensacao'
+        ])
+        .limit(1);
+
+    if (erroPermutasAtivas) {
+      console.error(
+        'Erro ao verificar permutas ativas:',
+        erroPermutasAtivas
+      );
+    } else {
+      temPermutaAtiva =
+        Array.isArray(permutasAtivas) &&
+        permutasAtivas.length > 0;
+    }
+  }
+
+  const nomeFuncionario = perfil.nome || user.email || 'Funcionário';
 const cargosNexus = {
   porteiro: 'Porteiro',
   vigia: 'Vigia',
@@ -950,7 +980,14 @@ const turnoFuncionario = perfil.turno || 'Não informado';
 <h1>NEXUS Gestão</h1>
 <div class="subtitulo">Sistema Inteligente de Gestão Operacional</div>
 
-    <p>Bem-vindo ao sistema!</p>
+        <p>Bem-vindo ao sistema!</p>
+
+    ${temPermutaAtiva && !acessoAdministrativo ? `
+      <button id="abrirPermutasFuncionario">
+        Permutas
+      </button>
+    ` : ''}
+
     <nav class="menu-lateral">
   <h3>NEXUS</h3>
 
@@ -1107,6 +1144,11 @@ const turnoFuncionario = perfil.turno || 'Não informado';
 
     <button id="sair">Sair do sistema</button>
   `;
+     // ABRIR PERMUTAS DO FUNCIONÁRIO ENVOLVIDO
+  if (temPermutaAtiva && !acessoAdministrativo) {
+    document.getElementById('abrirPermutasFuncionario')
+      .addEventListener('click', mostrarPermutas);
+  }
 
   if (mostrarPortaria) {
     document.getElementById('registrar')
