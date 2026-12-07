@@ -946,7 +946,14 @@ const cargoFuncionario =
   cargosNexus[String(perfil.funcao || '').toLowerCase()] ||
   perfil.funcao;
 
-const turnoFuncionario = perfil.turno || 'Não informado';
+const turnoFuncionario = String(perfil.turno || '').trim() || 'Não informado';
+
+console.log('DIAGNÓSTICO DO TURNO:', {
+  nome: perfil.nome,
+  funcao: perfil.funcao,
+  turnoRecebido: perfil.turno,
+  turnoExibido: turnoFuncionario
+});
 
   tela.innerHTML = `
     
@@ -954,7 +961,7 @@ const turnoFuncionario = perfil.turno || 'Não informado';
   <div class="nexus-marca">
     <div class="nexus-logo">NX</div>
     <div>
-      <h1>NEXUS Gestão</h1>
+      <h1>NEXUS Gdestão</h1>
       <p>Sistema de Gestão de Ocorrências</p>
     </div>
   </div>
