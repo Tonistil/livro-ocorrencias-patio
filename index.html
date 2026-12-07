@@ -2462,7 +2462,12 @@ async function alterarCompensacaoNexus(id, dataAtual) {
 
   await mostrarAutorizacaoPermutas();
     }
-    
+    // Disponibilizar funções para os botões HTML
+window.autorizarPermutaNexus = autorizarPermutaNexus;
+window.cancelarPermutaPendenteNexus = cancelarPermutaPendenteNexus;
+window.cancelarPermutaAutorizadaNexus = cancelarPermutaAutorizadaNexus;
+window.alterarCompensacaoNexus = alterarCompensacaoNexus;
+window.consultarHistoricoPermutaNexus = consultarHistoricoPermutaNexus;
     
 async function consultarHistoricoPermutaNexus(id) {
   const { data: historico, error } = await supabase
