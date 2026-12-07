@@ -970,11 +970,16 @@ const turnoFuncionario = perfil.turno || 'Não informado';
   ? ''
   : `
     <div class="nexus-detalhes">
-      <span>Plantão: ${escaparNexus(nomePlantao)}</span>
-      <span>Turno: ${escaparNexus(turnoFuncionario)}</span>
-    </div>
-  `
-}
+
+  ${!['admin', 'sindico'].includes(
+    String(perfil.funcao).toLowerCase()
+  ) ? `
+    <span>Plantão: ${escaparNexus(nomePlantao)}</span>
+  ` : ''}
+
+  <span>Turno: ${escaparNexus(turnoFuncionario)}</span>
+
+</div>
     </div>
   </div>
 </header>
