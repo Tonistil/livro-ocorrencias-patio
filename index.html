@@ -1956,7 +1956,6 @@ async function mostrarFormularioPermuta() {
   }
 }
 
-
 async function consultarPermutas() {
   const tela = document.querySelector('.login');
 
@@ -1966,7 +1965,7 @@ async function consultarPermutas() {
     <div class="subtitulo">NEXUS Gestão</div>
 
     <div id="listaPermutas">
-      <p>Iniciando diagnóstico...</p>
+      <p>Carregando permutas...</p>
     </div>
 
     <button id="voltarConsultaPermutas">
@@ -1975,32 +1974,12 @@ async function consultarPermutas() {
   `;
 
   const lista = document.getElementById('listaPermutas');
-  alert('DIAGNÓSTICO: a função consultarPermutas iniciou.');
-alert('O diagnóstico começou!');
+
   document.getElementById('voltarConsultaPermutas')
     .addEventListener('click', mostrarPermutas);
 
-  function mostrarEtapa(mensagem) {
-    lista.innerHTML = `
-      <p style="color:#087e88;font-weight:bold;">
-        ${escaparNexus(mensagem)}
-      </p>
-    `;
-  }
-
-  function formatarData(data) {
-    if (!data) return 'Não informada';
-
-    const partes = data.split('-');
-
-    if (partes.length !== 3) return data;
-
-    return `${partes[2]}/${partes[1]}/${partes[0]}`;
-  }
-
   function nomePlantao(plantao) {
     if (!plantao) return 'Não identificado';
-
     return plantao.nome || `Plantão ${plantao.numero}`;
   }
 
@@ -2015,18 +1994,12 @@ alert('O diagnóstico começou!');
   };
 
   try {
-    mostrarEtapa('ETAPA 1: Consultando permutas...');
-alert('DIAGNÓSTICO: chegou antes da consulta ao Supabase.');
     const { data: permutas, error } = await supabase
       .from('permutas')
       .select('*')
       .order('solicitado_em', { ascending: false });
 
     if (error) throw error;
-
-    mostrarEtapa(
-      `ETAPA 1 CONCLUÍDA: ${permutas?.length || 0} permuta(s) encontrada(s).`
-    );
 
     if (!permutas || permutas.length === 0) {
       lista.innerHTML = '<p>Nenhuma permuta cadastrada.</p>';
@@ -2048,8 +2021,6 @@ alert('DIAGNÓSTICO: chegou antes da consulta ao Supabase.');
       ]).filter(Boolean)
     )];
 
-    mostrarEtapa('ETAPA 2: Consultando funcionários...');
-
     const { data: funcionarios, error: erroFuncionarios } =
       await supabase
         .from('perfis')
@@ -2058,12 +2029,6 @@ alert('DIAGNÓSTICO: chegou antes da consulta ao Supabase.');
 
     if (erroFuncionarios) throw erroFuncionarios;
 
-    mostrarEtapa(
-      `ETAPA 2 CONCLUÍDA: ${funcionarios?.length || 0} funcionário(s) encontrado(s).`
-    );
-
-    mostrarEtapa('ETAPA 3: Consultando plantões...');
-
     const { data: plantoes, error: erroPlantoes } =
       await supabase
         .from('plantoes')
@@ -2071,10 +2036,6 @@ alert('DIAGNÓSTICO: chegou antes da consulta ao Supabase.');
         .in('id', idsPlantoes);
 
     if (erroPlantoes) throw erroPlantoes;
-
-    mostrarEtapa(
-      `ETAPA 3 CONCLUÍDA: ${plantoes?.length || 0} plantão(ões) encontrado(s).`
-    );
 
     const mapaFuncionarios = {};
 
@@ -2087,8 +2048,6 @@ alert('DIAGNÓSTICO: chegou antes da consulta ao Supabase.');
     (plantoes || []).forEach(p => {
       mapaPlantoes[p.id] = p;
     });
-
-    mostrarEtapa('ETAPA 4: Montando cartões das permutas...');
 
     lista.innerHTML = permutas.map(p => {
       const primeiro =
@@ -2112,66 +2071,78 @@ alert('DIAGNÓSTICO: chegou antes da consulta ao Supabase.');
       return `
         <div class="card-permuta"
           style="
-            border:1px solid #ccc;
-            border-radius:10px;
-            padding:15px;
-            margin-bottom:15px;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
           ">
 
           <h3>Permuta</h3>
 
-          <p><strong>Primeiro funcionário:</strong>
+          <p>
+            <strong>Primeiro funcionário:</strong>
             ${escaparNexus(primeiro?.nome || 'Não identificado')}
           </p>
 
-          <p><strong>Cargo:</strong>
+          <p>
+            <strong>Cargo:</strong>
             ${escaparNexus(primeiro?.funcao || 'Não informado')}
           </p>
 
-          <p><strong>Companheiro:</strong>
+          <p>
+            <strong>Companheiro:</strong>
             ${escaparNexus(segundo?.nome || 'Não identificado')}
           </p>
 
-          <p><strong>Plantão do primeiro funcionário:</strong>
+          <p>
+            <strong>Plantão do primeiro funcionário:</strong>
             ${escaparNexus(nomePlantao(plantaoPrimeiro))}
           </p>
 
-          <p><strong>Plantão do companheiro:</strong>
+          <p>
+            <strong>Plantão do companheiro:</strong>
             ${escaparNexus(nomePlantao(plantaoSegundo))}
           </p>
 
-          <p><strong>Primeiro dia:</strong>
-            ${formatarData(p.data_primeiro_dia)}
+          <p>
+            <strong>Primeiro dia:</strong>
+            ${escaparNexus(formatarDataNexus(p.data_primeiro_dia))}
           </p>
 
-          <p><strong>Compensação:</strong>
-            ${formatarData(p.data_compensacao)}
+          <p>
+            <strong>Compensação:</strong>
+            ${escaparNexus(formatarDataNexus(p.data_compensacao))}
           </p>
 
-          <p><strong>Status:</strong>
+          <p>
+            <strong>Status:</strong>
             ${escaparNexus(status)}
           </p>
 
-          <p><strong>Registrada em:</strong>
+          <p>
+            <strong>Registrada em:</strong>
             ${p.solicitado_em
               ? new Date(p.solicitado_em).toLocaleString('pt-BR')
               : 'Não informado'}
           </p>
 
           ${autorizador ? `
-            <p><strong>Autorizada por:</strong>
+            <p>
+              <strong>Autorizada por:</strong>
               ${escaparNexus(autorizador.nome)}
             </p>
           ` : ''}
 
           ${p.observacao ? `
-            <p><strong>Observação:</strong>
+            <p>
+              <strong>Observação:</strong>
               ${escaparNexus(p.observacao)}
             </p>
           ` : ''}
 
           ${p.motivo_recusa ? `
-            <p><strong>Motivo da recusa:</strong>
+            <p>
+              <strong>Motivo da recusa:</strong>
               ${escaparNexus(p.motivo_recusa)}
             </p>
           ` : ''}
@@ -2185,20 +2156,18 @@ alert('DIAGNÓSTICO: chegou antes da consulta ao Supabase.');
 
     lista.innerHTML = `
       <div style="
-        border:1px solid #cc3333;
-        border-radius:10px;
-        padding:15px;
-        color:#b00020;
+        border: 1px solid #cc3333;
+        border-radius: 10px;
+        padding: 15px;
+        color: #b00020;
       ">
-        <h3>Falha no diagnóstico</h3>
+        <h3>Não foi possível consultar as permutas</h3>
         <p>${escaparNexus(erro.message || String(erro))}</p>
       </div>
     `;
   }
 }
 
-
-    
 window.mostrarAutorizacaoPermutas = async function() {
   const tela = document.querySelector('.login');
 
