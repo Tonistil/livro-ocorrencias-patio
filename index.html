@@ -935,14 +935,16 @@ if (erroVinculos) {
 
   const nomeFuncionario = perfil.nome || user.email || 'Funcionário';
 const cargosNexus = {
-  porteiro: 'Porteiro',
-  vigia: 'Vigia',
-  supervisor: 'Supervisor',
-  admin: 'Administrador',
-  sindico: 'Síndico'
+  porteiro: 'Porteiro(a)',
+  vigia: 'Vigia(a)',
+  supervisor: 'Supervisor(a)',
+  admin: 'Administrador(a)',
+  sindico: 'Síndico(a)'
 };
 
-const cargoFuncionario = cargosNexus[perfil.funcao] || perfil.funcao;
+const cargoFuncionario =
+  cargosNexus[String(perfil.funcao || '').toLowerCase()] ||
+  perfil.funcao;
 
 const turnoFuncionario = perfil.turno || 'Não informado';
 
