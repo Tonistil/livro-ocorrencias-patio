@@ -1,1493 +1,212 @@
-
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NEXUS Condomínio - Gestão Operacional</title>
-
+<title>NEXUS Condomínio | Painel da Portaria</title>
 <style>
 :root {
-  --azul: #034c60;
-  --azul-escuro: #023b50;
-  --turquesa: #08aebe;
-  --ciano: #19d5df;
-  --fundo: #eaf6f8;
-  --texto: #153d55;
-  --branco: #fff;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  font-family: Arial, Helvetica, sans-serif;
-  background: var(--fundo);
-  color: var(--texto);
-}
-
-/* CABEÇALHO */
-
-.topo {
-  min-height: 116px;
-  padding: 12px 30px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  color: white;
-  background:
-    repeating-linear-gradient(
-      125deg,
-      transparent 0 115px,
-      rgba(0, 220, 230, .20) 116px 145px,
-      transparent 146px 205px
-    ),
-    linear-gradient(110deg, #003e55, #04a8b6 48%, #00475d);
-  border-bottom: 6px solid #13d0dc;
-  box-shadow: 0 3px 12px #003d5040;
-}
-
-.marca {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
-.logo-nx {
-  color: #20d7e7;
-  font-size: 66px;
-  font-weight: 900;
-  letter-spacing: -9px;
-  padding-right: 20px;
-  border-right: 3px solid #16d5e1;
-  line-height: 1;
-}
-
-.marca-texto h1 {
-  font-size: 42px;
-  margin: 0;
-  letter-spacing: 1px;
-}
-
-.marca-texto p {
-  margin: 0;
-  font-size: 15px;
-}
-
-.identificacao {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  font-size: 14px;
-}
-
-.identificacao .icone-portaria {
-  font-size: 40px;
-}
-
-.identificacao strong {
-  display: block;
-  font-size: 27px;
-}
-
-.separador-topo {
-  height: 58px;
-  border-left: 2px solid #28d1dc;
-}
-
-.sair {
-  border: 0;
-  background: transparent;
-  color: white;
-  font-weight: bold;
-  font-size: 15px;
-  padding: 12px;
-}
-
-/* ESTRUTURA PRINCIPAL */
-
-.painel-principal {
-  display: grid;
-  grid-template-columns: 255px minmax(0, 1fr) 250px;
-  gap: 12px;
-  padding: 12px;
-  max-width: 1700px;
-  margin: auto;
-}
-
-/* COLUNA ESQUERDA */
-
-.coluna-esquerda {
-  min-width: 0;
-}
-
-.cartao-lateral {
-  background: white;
-  border: 2px solid #b4edf0;
-  border-radius: 15px;
-  overflow: hidden;
-  box-shadow: 0 4px 9px #07556825;
-  margin-bottom: 12px;
-}
-
-.icone-nx {
-  display: block;
-  width: 100%;
-  padding: 10px;
-  border: 0;
-  color: white;
-  font-size: 25px;
-  font-weight: 900;
-  background: linear-gradient(110deg, #00566d, #08b5c2);
-}
-
-.icone-nx:hover {
-  filter: brightness(1.12);
-}
-
-.titulo-calendario {
-  background: linear-gradient(90deg, #087e96, #04b8c4);
-  color: white;
-  padding: 10px;
-  font-size: 17px;
-  font-weight: bold;
-}
-
-.mes-navegacao {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: #075b72;
-  color: white;
-  padding: 8px;
-  font-weight: bold;
-}
-
-.mes-navegacao button {
-  border: 0;
-  color: white;
-  background: transparent;
-  font-size: 24px;
-}
-
-.calendario-grade {
-  padding: 5px 7px 12px;
-}
-
-.dias-semana,
-.dias-mes {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  text-align: center;
-}
-
-.dias-semana span {
-  font-size: 12px;
-  font-weight: bold;
-  color: #075568;
-  padding: 8px 0;
-}
-
-.dias-mes button {
-  border: 0;
-  background: transparent;
-  border-radius: 50%;
-  aspect-ratio: 1;
-  font-weight: bold;
-  color: #183e5a;
-  font-size: 13px;
-}
-
-.dias-mes button:hover {
-  background: #d9f3f5;
-}
-
-.dias-mes button.selecionado {
-  color: white;
-  background: #078d9d;
-}
-
-.dias-mes button.hoje {
-  outline: 2px solid #0cbac5;
-}
-
-/* RESERVAS DO DIA */
-
-.titulo-reservas {
-  background: linear-gradient(90deg, #07576d, #079eae);
-  color: white;
-  padding: 11px 9px;
-  font-size: 13px;
-  font-weight: bold;
-}
-
-.lista-reservas {
-  padding: 7px 10px;
-}
-
-.reserva-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 58px;
-  border-bottom: 1px solid #d8e7eb;
-  padding: 8px 2px;
-  cursor: pointer;
-}
-
-.reserva-item:last-child {
-  border-bottom: 0;
-}
-
-.reserva-icone {
-  color: #078b9c;
-  font-size: 26px;
-  min-width: 42px;
-  text-align: center;
-}
-
-.reserva-item strong {
-  font-size: 13px;
-  color: #142c55;
-}
-
-.reserva-item small {
-  display: block;
-  color: #647986;
-  margin-top: 4px;
-}
-
-.reserva-vazia {
-  color: #70838e;
-  font-size: 13px;
-  line-height: 1.5;
-  padding: 15px 5px;
-}
-
-/* CENTRO */
-
-.coluna-central {
-  min-width: 0;
-}
-
-.menu-operacional {
-  min-height: 116px;
-  display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  background: linear-gradient(110deg, #004c62, #078fa2);
-  border: 2px solid #22d3dd;
-  border-radius: 16px;
-  overflow: hidden;
-  box-shadow: 0 4px 10px #07556825;
-  margin-bottom: 12px;
-}
-
-.menu-operacional button {
-  min-width: 0;
-  border: 0;
-  border-right: 2px solid #6dd9df70;
-  background: transparent;
-  color: white;
-  padding: 12px 4px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  font-weight: bold;
-  text-align: center;
-}
-
-.menu-operacional button:last-child {
-  border-right: 0;
-}
-
-.menu-operacional button:hover {
-  background: #ffffff20;
-}
-
-.menu-icone {
-  font-size: 29px;
-  line-height: 1;
-}
-
-.menu-operacional .menu-gestao {
-  background: #003e55;
-}
-
-/* CARTÕES DOS ESPAÇOS */
-
-.titulo-espacos {
-  display: none;
-}
-
-.grade-espacos {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 10px;
-  align-items: stretch;
-}
-
-.cartao-espaco {
-  min-width: 0;
-  height: 214px;
-  border: 2px solid #b6edf0;
-  border-radius: 13px;
-  overflow: hidden;
-  background: #d9edf0;
-  box-shadow: 0 3px 8px #07556820;
-  display: flex;
-  flex-direction: column;
-  cursor: pointer;
-}
-
-.foto-espaco {
-  flex: 1;
-  min-height: 0;
-  background: linear-gradient(145deg, #8ab8bb, #d8e8df);
-  background-size: cover;
-  background-position: center;
-}
-
-.foto-espaco img {
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: cover;
-}
-
-.espaco-sem-foto {
-  height: 100%;
-  display: grid;
-  place-items: center;
-  color: white;
-  font-size: 34px;
-  background: linear-gradient(145deg, #337d88, #a3c7c1);
-}
-
-.nome-espaco {
-  min-height: 57px;
-  background: linear-gradient(100deg, #00556b, #087f91);
-  color: white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 7px;
-  text-align: center;
-  font-size: 13px;
-  font-weight: bold;
-}
-
-.icone-espaco {
-  font-size: 25px;
-  flex-shrink: 0;
-}
-
-.nome-espaco span:last-child {
-  overflow-wrap: anywhere;
-}
-
-.sem-espacos {
-  grid-column: 1 / -1;
-  background: white;
-  border: 1px dashed #9bcbd1;
-  border-radius: 12px;
-  padding: 35px 15px;
-  text-align: center;
-  color: #617985;
-}
-
-/* COLUNA DIREITA */
-
-.coluna-direita {
-  min-width: 0;
-}
-
-.cabecalho-lateral {
-  min-height: 65px;
-  background: linear-gradient(100deg, #00566d, #078da0);
-  color: white;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px;
-  font-size: 18px;
-  font-weight: bold;
-}
-
-.cabecalho-lateral .icone {
-  font-size: 28px;
-}
-
-.fechar-avisos {
-  margin-left: auto;
-  border: 2px solid #ffffffaa;
-  border-radius: 50%;
-  width: 32px;
-  height: 32px;
-  background: transparent;
-  color: white;
-  font-size: 19px;
-}
-
-.conteudo-lateral {
-  padding: 12px;
-  background: white;
-}
-
-.aviso-titulo {
-  color: #087c8b;
-  font-weight: bold;
-  font-size: 15px;
-  margin-bottom: 12px;
-}
-
-.aviso-texto {
-  color: #183650;
-  font-size: 14px;
-  line-height: 1.55;
-}
-
-.aviso-data {
-  border-top: 1px solid #d4e5e8;
-  margin-top: 12px;
-  padding-top: 10px;
-  color: #385b6a;
-  font-size: 13px;
-}
-
-.telefone-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 0;
-  border-bottom: 1px solid #d8e7eb;
-  color: #152e55;
-  font-weight: bold;
-}
-
-.telefone-item:last-child {
-  border-bottom: 0;
-}
-
-.telefone-item .fone-icone {
-  color: #078da0;
-  font-size: 25px;
-}
-
-.telefone-item small {
-  display: block;
-  font-size: 16px;
-  margin-top: 3px;
-}
-
-/* RODAPÉ */
-
-.rodape {
-  min-height: 85px;
-  position: relative;
-  overflow: hidden;
-  background: linear-gradient(110deg, #00445b, #087f91, #003e55);
-  color: white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 28px;
-  padding: 20px;
-  margin-top: 5px;
-  text-align: center;
-}
-
-.rodape::before {
-  content: "";
-  position: absolute;
-  top: -38px;
-  left: -5%;
-  width: 110%;
-  height: 55px;
-  border-radius: 50%;
-  background: #16c5d0;
-  border-bottom: 7px solid #087c91;
-}
-
-.rodape-linha {
-  width: min(15%, 220px);
-  height: 3px;
-  background: #b7f8f7;
-}
-
-.rodape strong {
-  font-size: 19px;
-  position: relative;
-}
-
-/* PAINEL DESLIZANTE NX */
-
-.fundo-painel {
-  position: fixed;
-  inset: 0;
-  background: #001e2d88;
-  z-index: 50;
-  opacity: 0;
-  visibility: hidden;
-  transition: .3s;
-}
-
-.fundo-painel.aberto {
-  opacity: 1;
-  visibility: visible;
-}
-
-.painel-agendamentos {
-  position: fixed;
-  z-index: 51;
-  top: 0;
-  left: 0;
-  width: min(390px, 90vw);
-  height: 100%;
-  overflow-y: auto;
-  background: white;
-  padding: 20px;
-  transform: translateX(-105%);
-  transition: transform .35s ease;
-  box-shadow: 8px 0 25px #0003;
-}
-
-.painel-agendamentos.aberto {
-  transform: translateX(0);
-}
-
-.cabecalho-painel {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: linear-gradient(100deg, #00566d, #079eae);
-  color: white;
-  margin: -20px -20px 18px;
-  padding: 18px;
-}
-
-.cabecalho-painel h2 {
-  font-size: 18px;
-  margin: 0;
-}
-
-.botao-fechar {
-  border: 1px solid white;
-  color: white;
-  background: transparent;
-  border-radius: 50%;
-  width: 32px;
-  height: 32px;
-  font-size: 20px;
-}
-
-.data-painel {
-  color: #536d7a;
-  font-size: 13px;
-  margin-bottom: 15px;
-}
-
-.reserva-painel {
-  border: 1px solid #d5e5e9;
-  border-left: 4px solid #079aaa;
-  border-radius: 9px;
-  padding: 13px;
-  margin-bottom: 10px;
-}
-
-.reserva-painel strong {
-  color: #075568;
-}
-
-.reserva-painel small {
-  display: block;
-  color: #647985;
-  margin-top: 7px;
-  line-height: 1.5;
-}
-
-/* MODAL */
-
-.modal-fundo {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  background: #001e2d88;
-  align-items: center;
-  justify-content: center;
-  padding: 15px;
-}
-
-.modal-fundo.aberto {
-  display: flex;
-}
-
-.modal {
-  background: white;
-  width: min(430px, 100%);
-  border-radius: 14px;
-  overflow: hidden;
-  box-shadow: 0 10px 35px #0003;
-}
-
-.modal h2 {
-  color: white;
-  background: #075568;
-  padding: 18px;
-  margin: 0;
-  font-size: 19px;
-}
-
-.modal-conteudo {
-  padding: 20px;
-  color: #536b79;
-  line-height: 1.6;
-}
-
-.modal-acoes {
-  padding: 0 20px 20px;
-  text-align: right;
-}
-
-.modal-acoes button {
-  background: #075568;
-  border: 0;
-  border-radius: 8px;
-  color: white;
-  padding: 10px 20px;
-}
-
-/* ADAPTAÇÃO DE TELA */
-
-@media (max-width: 1150px) {
-  .painel-principal {
-    grid-template-columns: 215px minmax(0, 1fr) 215px;
-  }
-
-  .grade-espacos {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .menu-operacional {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .menu-operacional button {
-    min-height: 85px;
-    border-bottom: 1px solid #ffffff40;
-  }
-}
-
-@media (max-width: 760px) {
-  .topo {
-    padding: 12px;
-    flex-wrap: wrap;
-  }
-
-  .logo-nx {
-    font-size: 46px;
-  }
-
-  .marca-texto h1 {
-    font-size: 26px;
-  }
-
-  .marca-texto p {
-    font-size: 12px;
-  }
-
-  .identificacao {
-    font-size: 12px;
-  }
-
-  .identificacao strong {
-    font-size: 19px;
-  }
-
-  .identificacao .icone-portaria {
-    font-size: 28px;
-  }
-
-  .painel-principal {
-    grid-template-columns: 1fr;
-    padding: 9px;
-  }
-
-  .coluna-esquerda {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 9px;
-    align-items: start;
-  }
-
-  .cartao-lateral {
-    margin-bottom: 0;
-  }
-
-  .menu-operacional {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .grade-espacos {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .cartao-espaco {
-    height: 175px;
-  }
-
-  .coluna-direita {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-}
-
-@media (max-width: 420px) {
-  .coluna-esquerda {
-    grid-template-columns: 1fr;
-  }
-
-  .coluna-direita {
-    grid-template-columns: 1fr;
-  }
-
-  .menu-operacional {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .rodape {
-    gap: 10px;
-  }
-
-  .rodape strong {
-    font-size: 14px;
-  }
+  --navy:#063d50;
+  --teal:#087e88;
+  --aqua:#e8f5f5;
+  --ink:#18333d;
+  --muted:#6b8188;
+  --line:#dce8e9;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#f1f6f6;color:var(--ink);font-family:Arial,sans-serif}
+.topbar{min-height:76px;background:linear-gradient(110deg,#064557,#087e88);color:white;display:flex;align-items:center;justify-content:space-between;padding:12px 28px}
+.brand{display:flex;align-items:center;gap:13px}
+.logo{width:44px;height:44px;border-radius:13px;background:white;color:#075568;display:grid;place-items:center;font-weight:900;font-size:20px}
+.brand strong{font-size:20px;letter-spacing:1.4px}
+.brand small{display:block;font-size:10px;letter-spacing:2px;margin-top:3px}
+.user{font-size:13px}
+.logout{border:1px solid #ffffff80;background:#ffffff18;color:white;border-radius:9px;padding:10px 15px}
+.nav{background:white;padding:12px 22px;display:flex;gap:8px;overflow-x:auto;border-bottom:1px solid var(--line)}
+.nav a{white-space:nowrap;text-decoration:none;color:#31535c;font-size:12px;font-weight:bold;padding:11px 13px;border-radius:9px}
+.nav a:hover,.nav a:first-child{background:var(--aqua);color:var(--teal)}
+main{max-width:1600px;margin:22px auto;padding:0 22px;display:grid;grid-template-columns:255px minmax(420px,1fr) 260px;gap:18px}
+.panel,.space{background:white;border:1px solid var(--line);border-radius:15px;box-shadow:0 8px 24px #08414e15}
+.panel{padding:17px;margin-bottom:17px}
+.panel h2{font-size:15px;margin:0 0 14px;color:var(--navy)}
+.panel h2:before{content:"";display:inline-block;width:4px;height:17px;border-radius:4px;background:var(--teal);margin-right:8px;vertical-align:middle}
+.calendar-head{display:flex;justify-content:space-between;font-size:13px;font-weight:bold;margin-bottom:12px}
+.calendar-head button{border:0;background:var(--aqua);color:var(--teal);border-radius:6px;padding:5px 9px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;font-size:11px}
+.days b{color:var(--muted);font-size:10px;padding:5px 0}
+.days span{padding:7px 0;border-radius:7px}
+.days .today{background:var(--teal);color:white;font-weight:bold}
+.event,.notice{padding:10px 0;border-bottom:1px solid var(--line);font-size:12px;line-height:1.5}
+.event b,.notice b{display:block;color:var(--navy);margin-bottom:4px}
+.event small{color:var(--muted)}
+.center-title{margin:2px 2px 14px}
+.center-title h1{font-size:22px;color:var(--navy);margin:0}
+.center-title p{font-size:12px;color:var(--muted)}
+.spaces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.space{overflow:hidden;min-width:0}
+.space img{width:100%;height:122px;display:block;object-fit:cover}
+.space-info{padding:11px 12px 13px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.space-info strong{font-size:12px;color:#17434e}
+.space-info small{font-size:10px;color:var(--muted)}
+.arrow{color:var(--teal);font-size:18px}
+.phone{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:12px}
+.phone span{color:var(--muted)}
+.footer{text-align:center;color:#82969b;font-size:10px;padding:15px}
+@media(max-width:1100px){
+main{grid-template-columns:230px minmax(0,1fr)}
+.right{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.spaces{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:700px){
+.topbar{padding:12px 14px}
+.brand strong{font-size:16px}
+.user span{display:none}
+main{display:block;padding:0 12px;margin:14px auto}
+.left,.right{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.panel{padding:13px;margin-bottom:12px}
+.spaces{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.space img{height:105px}
+.center-title h1{font-size:19px}
+.nav{padding:9px 10px}
+.nav a{padding:10px;font-size:11px}
+}
+@media(max-width:430px){
+.left,.right{display:block}
 }
 </style>
 </head>
-
 <body>
 
-<!-- CABEÇALHO -->
-
-<header class="topo">
-
-  <div class="marca">
-    <div class="logo-nx">NX</div>
-
-    <div class="marca-texto">
-      <h1>NEXUS</h1>
-      <p>Condomínio · Gestão Operacional</p>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">NX</div>
+    <div>
+      <strong>NEXUS</strong>
+      <small>CONDOMÍNIO • PORTARIA</small>
     </div>
   </div>
-
-  <div class="identificacao">
-    <span class="icone-portaria">♟</span>
-    <span>
-      Identificação:
-      <strong>Portaria</strong>
-    </span>
-
-    <span class="separador-topo"></span>
-
-    <button class="sair" onclick="irParaGestao()">
-      ⇥ Sair
-    </button>
+  <div class="user">
+    <span>Funcionário: <b>Nome do funcionário</b></span>
+    <button class="logout" onclick="alert('A função de sair será conectada ao login.')">Sair ↗</button>
   </div>
-
 </header>
 
-<main class="painel-principal">
+<nav class="nav">
+  <a href="#">Visão Geral</a>
+  <a href="#">Unidades</a>
+  <a href="#">Autorizações</a>
+  <a href="#">Acesso+</a>
+  <a href="#">Veículos</a>
+  <a href="#">Encomendas Portaria</a>
+  <a href="#">Encomendas Central</a>
+  <a href="#">Vagas de Garagem</a>
+</nav>
 
-  <!-- COLUNA ESQUERDA -->
-
-  <aside class="coluna-esquerda">
-
-    <section class="cartao-lateral">
-
-      <button
-        class="icone-nx"
-        onclick="abrirAgendamentos()"
-        title="Consultar espaços agendados">
-        NX
-      </button>
-
-      <div class="titulo-calendario">
-        ▦ Calendário
+<main>
+  <aside class="left">
+    <section class="panel">
+      <h2>Calendário</h2>
+      <div class="calendar-head">
+        <button>‹</button>
+        <span>Dezembro 2026</span>
+        <button>›</button>
       </div>
-
-      <div class="mes-navegacao">
-        <button onclick="mudarMes(-1)">‹</button>
-        <span id="nomeMes"></span>
-        <button onclick="mudarMes(1)">›</button>
+      <div class="days">
+        <b>DOM</b><b>SEG</b><b>TER</b><b>QUA</b><b>QUI</b><b>SEX</b><b>SÁB</b>
+        <span>29</span><span>30</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>
+        <span>6</span><span>7</span><span class="today">8</span><span>9</span><span>10</span><span>11</span><span>12</span>
+        <span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span>
+        <span>20</span><span>21</span><span>22</span><span>23</span><span>24</span><span>25</span><span>26</span>
+        <span>27</span><span>28</span><span>29</span><span>30</span><span>31</span><span>1</span><span>2</span>
       </div>
-
-      <div class="calendario-grade">
-
-        <div class="dias-semana">
-          <span>D</span>
-          <span>S</span>
-          <span>T</span>
-          <span>Q</span>
-          <span>Q</span>
-          <span>S</span>
-          <span>S</span>
-        </div>
-
-        <div class="dias-mes" id="diasMes"></div>
-
-      </div>
-
     </section>
 
-    <section class="cartao-lateral">
-
-      <div class="titulo-reservas" id="tituloReservas">
-        ♧ Reservas do dia
+    <section class="panel">
+      <h2>Reservas do dia</h2>
+      <div class="event">
+        <b>Nenhuma reserva cadastrada</b>
+        <small>As reservas confirmadas aparecerão aqui.</small>
       </div>
-
-      <div class="lista-reservas" id="listaReservas">
-        <div class="reserva-vazia">
-          Selecione uma data para consultar as reservas.
-        </div>
-      </div>
-
     </section>
-
   </aside>
 
-  <!-- CENTRO -->
-
-  <section class="coluna-central">
-
-    <nav class="menu-operacional">
-
-      <button onclick="abrirModulo('Unidades')">
-        <span class="menu-icone">⌂</span>
-        <span>Unidades</span>
-      </button>
-
-      <button onclick="abrirModulo('Autorização')">
-        <span class="menu-icone">⬟</span>
-        <span>Autorização</span>
-      </button>
-
-      <button onclick="abrirModulo('Acesso')">
-        <span class="menu-icone">🚪</span>
-        <span>Acesso +</span>
-      </button>
-
-      <button onclick="abrirModulo('Veículos')">
-        <span class="menu-icone">🚘</span>
-        <span>Veículos</span>
-      </button>
-
-      <button onclick="abrirModulo('Encomenda Portaria')">
-        <span class="menu-icone">📦</span>
-        <span>Encomenda Portaria</span>
-      </button>
-
-      <button onclick="abrirModulo('Encomenda Central')">
-        <span class="menu-icone">▣</span>
-        <span>Encomenda Central</span>
-      </button>
-
-      <button onclick="abrirModulo('Vagas de garagem')">
-        <span class="menu-icone">🚗</span>
-        <span>Vagas de garagem</span>
-      </button>
-
-      <button
-        class="menu-gestao"
-        onclick="irParaGestao()">
-        <span class="menu-icone">NX</span>
-        <span>NEXUS Gestão</span>
-      </button>
-
-    </nav>
-
-    <div class="titulo-espacos">
-      Espaços do condomínio
+  <section class="middle">
+    <div class="center-title">
+      <h1>Espaços do condomínio</h1>
+      <p>Consulte visualmente as áreas e espaços disponíveis</p>
     </div>
-
-    <div class="grade-espacos" id="gradeEspacos"></div>
-
+    <div class="spaces" id="spaces"></div>
   </section>
 
-  <!-- COLUNA DIREITA -->
-
-  <aside class="coluna-direita">
-
-    <section class="cartao-lateral">
-
-      <div class="cabecalho-lateral">
-        <span class="icone">📢</span>
-        <span>Avisos</span>
-
-        <button
-          class="fechar-avisos"
-          onclick="abrirModulo('Avisos')">
-          ×
-        </button>
+  <aside class="right">
+    <section class="panel">
+      <h2>Avisos</h2>
+      <div class="notice">
+        <b>Comunicados da Administração</b>
+        Os avisos importantes do condomínio serão exibidos neste espaço.
       </div>
-
-      <div class="conteudo-lateral">
-
-        <div class="aviso-titulo">
-          Avisos da Administração
-        </div>
-
-        <div class="aviso-texto">
-          Nenhum aviso cadastrado no momento.
-        </div>
-
-        <div class="aviso-data">
-          ▦ Aguardando publicação
-        </div>
-
+      <div class="notice">
+        <b>Orientações da Portaria</b>
+        Consulte aqui os comunicados operacionais e atualizações.
       </div>
-
+      <div class="notice">
+        <b>Informação</b>
+        Conteúdo demonstrativo para visualização do painel.
+      </div>
     </section>
 
-    <section class="cartao-lateral">
-
-      <div class="cabecalho-lateral">
-        <span class="icone">☎</span>
-        <span>Telefones Úteis</span>
-      </div>
-
-      <div class="conteudo-lateral">
-
-        <div class="telefone-item">
-          <span class="fone-icone">☎</span>
-          <span>
-            Portaria
-            <small>00000000</small>
-          </span>
-        </div>
-
-        <div class="telefone-item">
-          <span class="fone-icone">☎</span>
-          <span>
-            Administração
-            <small>00000000</small>
-          </span>
-        </div>
-
-        <div class="telefone-item">
-          <span class="fone-icone">☎</span>
-          <span>
-            Manutenção
-            <small>00000000</small>
-          </span>
-        </div>
-
-        <div class="telefone-item">
-          <span class="fone-icone">☎</span>
-          <span>
-            Emergência
-            <small>00000000</small>
-          </span>
-        </div>
-
-      </div>
-
+    <section class="panel">
+      <h2>Telefones úteis</h2>
+      <div class="phone"><b>Portaria</b><span>A cadastrar</span></div>
+      <div class="phone"><b>Administração</b><span>A cadastrar</span></div>
+      <div class="phone"><b>Manutenção</b><span>A cadastrar</span></div>
+      <div class="phone"><b>Emergência</b><span>192 / 193 / 190</span></div>
     </section>
-
   </aside>
-
 </main>
 
-<!-- RODAPÉ -->
-
-<footer class="rodape">
-  <span class="rodape-linha"></span>
-  <strong>NEXUS Condomínio · Gestão Operacional</strong>
-  <span class="rodape-linha"></span>
-</footer>
-
-<!-- PAINEL DESLIZANTE DE AGENDAMENTOS -->
-
-<div
-  class="fundo-painel"
-  id="fundoPainel"
-  onclick="fecharAgendamentos()">
-</div>
-
-<aside class="painel-agendamentos" id="painelAgendamentos">
-
-  <div class="cabecalho-painel">
-    <h2>Espaços agendados</h2>
-
-    <button
-      class="botao-fechar"
-      onclick="fecharAgendamentos()">
-      ×
-    </button>
-  </div>
-
-  <div class="data-painel" id="dataPainel"></div>
-
-  <div id="listaAgendamentos">
-    <div class="reserva-vazia">
-      As reservas da data selecionada aparecerão aqui.
-    </div>
-  </div>
-
-</aside>
-
-<!-- MODAL -->
-
-<div
-  class="modal-fundo"
-  id="modalFundo"
-  onclick="fecharModal(event)">
-
-  <div class="modal">
-
-    <h2 id="tituloModal">Módulo</h2>
-
-    <div class="modal-conteudo" id="textoModal">
-      Este módulo será conectado ao sistema.
-    </div>
-
-    <div class="modal-acoes">
-      <button onclick="fecharModal()">Fechar</button>
-    </div>
-
-  </div>
-
+<div class="footer">
+  NEXUS Gestão • Painel ilustrativo da Portaria • Fotografias meramente ilustrativas
 </div>
 
 <script>
-
-/*
-  ESPAÇOS DE DEMONSTRAÇÃO.
-
-  Esta lista é temporária.
-  No sistema definitivo, os espaços serão carregados do Supabase.
-
-  Cada cadastro poderá conter:
-  id, nome, foto_url, icone e ativo.
-*/
-
-const espacosDemonstracao = [
-  { id: 1, nome: 'Lava-jato', icone: '🚘', foto_url: '' },
-  { id: 2, nome: 'Espaço Mulher', icone: '👩', foto_url: '' },
-  { id: 3, nome: 'Salão de Jogos', icone: '🎮', foto_url: '' },
-  { id: 4, nome: 'Espaço Leitura', icone: '📖', foto_url: '' },
-  { id: 5, nome: 'Garage Band', icone: '🎵', foto_url: '' },
-  { id: 6, nome: 'Espaço Gourmet', icone: '♨', foto_url: '' },
-  { id: 7, nome: 'Salão de Festa B', icone: '♟', foto_url: '' },
-  { id: 8, nome: 'Salão de Festas D', icone: '♟', foto_url: '' },
-  { id: 9, nome: 'Brinquedoteca', icone: '🧸', foto_url: '' },
-  { id: 10, nome: 'SPA', icone: '🌿', foto_url: '' },
-  { id: 11, nome: 'Campo', icone: '⚽', foto_url: '' },
-  { id: 12, nome: 'Quadra', icone: '🎾', foto_url: '' },
-  { id: 13, nome: 'Academia', icone: '🏋', foto_url: '' },
-  { id: 14, nome: 'Piscina', icone: '🏊', foto_url: '' },
-  { id: 15, nome: 'Churrasqueira', icone: '♨', foto_url: '' }
+const fotos = [
+ ["Lava-jato","photo-1607860108855-64acf2078ed9"],
+ ["Espaço Mulher","photo-1521737711867-e3b97375f902"],
+ ["Salão de Jogos","photo-1600585154340-be6161a56a0c"],
+ ["Espaço de Leitura","photo-1507842217343-583bb7270b66"],
+ ["Garage Band","photo-1524368535928-5b5e00ddc76b"],
+ ["Espaço Gourmet","photo-1556911220-e15b29be8c8f"],
+ ["Salão de Festas B","photo-1519167758481-83f550bb49b3"],
+ ["Salão de Festas D","photo-1511795409834-ef04bbd61622"],
+ ["Brinquedoteca","photo-1564429238817-393bd4286b2d"],
+ ["SPA","photo-1540555700478-4be289fbecef"],
+ ["Campo","photo-1500315331616-db4f707c24d9"],
+ ["Quadra","photo-1554068865-24cecd4e34b8"],
+ ["Academia","photo-1534438327276-14e5300c3a48"],
+ ["Piscina","photo-1576013551627-0cc20b96c2a7"],
+ ["Churrasqueira","photo-1600896781765-9d1c3c5e6b2b"]
 ];
 
-/*
-  Função que desenha os espaços.
-  A quantidade de cartões não é fixa.
-*/
-
-function carregarEspacos(espacos) {
-
-  const grade = document.getElementById('gradeEspacos');
-
-  const ativos = (espacos || []).filter(
-    espaco => espaco.ativo !== false
-  );
-
-  grade.innerHTML = '';
-
-  if (ativos.length === 0) {
-    grade.innerHTML = `
-      <div class="sem-espacos">
-        Nenhum espaço cadastrado neste condomínio.
-      </div>
-    `;
-    return;
-  }
-
-  ativos.forEach(espaco => {
-
-    const cartao = document.createElement('article');
-    cartao.className = 'cartao-espaco';
-
-    const foto = document.createElement('div');
-    foto.className = 'foto-espaco';
-
-    if (espaco.foto_url) {
-
-      const imagem = document.createElement('img');
-
-      imagem.src = espaco.foto_url;
-      imagem.alt = espaco.nome || 'Espaço do condomínio';
-
-      imagem.onerror = function() {
-        foto.innerHTML = '';
-        foto.classList.add('espaco-sem-foto');
-        foto.textContent = espaco.icone || 'NX';
-      };
-
-      foto.appendChild(imagem);
-
-    } else {
-
-      foto.innerHTML = `
-        <div class="espaco-sem-foto">
-          ${espaco.icone || 'NX'}
-        </div>
-      `;
-
-    }
-
-    const nome = document.createElement('div');
-    nome.className = 'nome-espaco';
-
-    const icone = document.createElement('span');
-    icone.className = 'icone-espaco';
-    icone.textContent = espaco.icone || 'NX';
-
-    const texto = document.createElement('span');
-    texto.textContent = espaco.nome;
-
-    nome.appendChild(icone);
-    nome.appendChild(texto);
-
-    cartao.appendChild(foto);
-    cartao.appendChild(nome);
-
-    cartao.addEventListener('click', function() {
-      abrirModulo(espaco.nome);
-    });
-
-    grade.appendChild(cartao);
-
-  });
-
-}
-
-/* Inicialização dos espaços de demonstração */
-
-carregarEspacos(espacosDemonstracao);
-
-
-/* CALENDÁRIO MENSAL */
-
-const dataHoje = new Date();
-
-let anoCalendario = dataHoje.getFullYear();
-let mesCalendario = dataHoje.getMonth();
-
-let dataSelecionada = new Date(
-  dataHoje.getFullYear(),
-  dataHoje.getMonth(),
-  dataHoje.getDate()
-);
-
-const nomesMeses = [
-  'Janeiro', 'Fevereiro', 'Março', 'Abril',
-  'Maio', 'Junho', 'Julho', 'Agosto',
-  'Setembro', 'Outubro', 'Novembro', 'Dezembro'
-];
-
-function formatarData(data) {
-
-  const dia = String(data.getDate()).padStart(2, '0');
-  const mes = String(data.getMonth() + 1).padStart(2, '0');
-  const ano = data.getFullYear();
-
-  return `${dia}/${mes}/${ano}`;
-
-}
-
-function dataParaChave(data) {
-
-  const ano = data.getFullYear();
-  const mes = String(data.getMonth() + 1).padStart(2, '0');
-  const dia = String(data.getDate()).padStart(2, '0');
-
-  return `${ano}-${mes}-${dia}`;
-
-}
-
-function desenharCalendario() {
-
-  document.getElementById('nomeMes').textContent =
-    nomesMeses[mesCalendario] + ' ' + anoCalendario;
-
-  const grade = document.getElementById('diasMes');
-
-  grade.innerHTML = '';
-
-  const primeiroDia = new Date(
-    anoCalendario,
-    mesCalendario,
-    1
-  ).getDay();
-
-  const totalDias = new Date(
-    anoCalendario,
-    mesCalendario + 1,
-    0
-  ).getDate();
-
-  for (let i = 0; i < primeiroDia; i++) {
-
-    const vazio = document.createElement('span');
-    grade.appendChild(vazio);
-
-  }
-
-  for (let dia = 1; dia <= totalDias; dia++) {
-
-    const botao = document.createElement('button');
-
-    botao.textContent = dia;
-
-    const dataDoDia = new Date(
-      anoCalendario,
-      mesCalendario,
-      dia
-    );
-
-    if (
-      dataDoDia.getDate() === dataSelecionada.getDate() &&
-      dataDoDia.getMonth() === dataSelecionada.getMonth() &&
-      dataDoDia.getFullYear() === dataSelecionada.getFullYear()
-    ) {
-      botao.classList.add('selecionado');
-    }
-
-    if (
-      dia === dataHoje.getDate() &&
-      mesCalendario === dataHoje.getMonth() &&
-      anoCalendario === dataHoje.getFullYear()
-    ) {
-      botao.classList.add('hoje');
-    }
-
-    botao.addEventListener('click', function() {
-
-      dataSelecionada = dataDoDia;
-
-      desenharCalendario();
-      atualizarReservas();
-
-    });
-
-    grade.appendChild(botao);
-
-  }
-
-}
-
-function mudarMes(direcao) {
-
-  mesCalendario += direcao;
-
-  if (mesCalendario < 0) {
-    mesCalendario = 11;
-    anoCalendario--;
-  }
-
-  if (mesCalendario > 11) {
-    mesCalendario = 0;
-    anoCalendario++;
-  }
-
-  desenharCalendario();
-
-}
-
-/*
-  Reservas temporárias vazias.
-  A integração trará os agendamentos reais do banco de dados.
-*/
-
-const reservasDemonstracao = [];
-
-function atualizarReservas() {
-
-  const data = dataParaChave(dataSelecionada);
-
-  document.getElementById('tituloReservas').textContent =
-    '♧ Reservas do dia (' + formatarData(dataSelecionada) + ')';
-
-  const lista = document.getElementById('listaReservas');
-
-  const reservas = reservasDemonstracao.filter(
-    reserva => reserva.data === data
-  );
-
-  lista.innerHTML = '';
-
-  if (reservas.length === 0) {
-
-    lista.innerHTML = `
-      <div class="reserva-vazia">
-        Não há reservas cadastradas para esta data.
-      </div>
-    `;
-
-    return;
-
-  }
-
-  reservas.forEach(reserva => {
-
-    const item = document.createElement('div');
-    item.className = 'reserva-item';
-
-    item.innerHTML = `
-      <span class="reserva-icone">${reserva.icone || '▦'}</span>
-      <span>
-        <strong>${reserva.espaco}</strong>
-        <small>${reserva.horario || ''}</small>
-      </span>
-    `;
-
-    item.addEventListener('click', function() {
-      abrirModulo('Reserva - ' + reserva.espaco);
-    });
-
-    lista.appendChild(item);
-
-  });
-
-}
-
-/* PAINEL NX DESLIZANTE */
-
-function abrirAgendamentos() {
-
-  atualizarPainelAgendamentos();
-
-  document.getElementById('painelAgendamentos')
-    .classList.add('aberto');
-
-  document.getElementById('fundoPainel')
-    .classList.add('aberto');
-
-}
-
-function fecharAgendamentos() {
-
-  document.getElementById('painelAgendamentos')
-    .classList.remove('aberto');
-
-  document.getElementById('fundoPainel')
-    .classList.remove('aberto');
-
-}
-
-function atualizarPainelAgendamentos() {
-
-  document.getElementById('dataPainel').textContent =
-    'Reservas de ' + formatarData(dataSelecionada);
-
-  const lista = document.getElementById('listaAgendamentos');
-
-  const chave = dataParaChave(dataSelecionada);
-
-  const reservas = reservasDemonstracao.filter(
-    reserva => reserva.data === chave
-  );
-
-  lista.innerHTML = '';
-
-  if (reservas.length === 0) {
-
-    lista.innerHTML = `
-      <div class="reserva-vazia">
-        Não há espaços agendados para esta data.
-      </div>
-    `;
-
-    return;
-
-  }
-
-  reservas.forEach(reserva => {
-
-    const item = document.createElement('div');
-    item.className = 'reserva-painel';
-
-    const titulo = document.createElement('strong');
-    titulo.textContent = reserva.espaco;
-
-    const detalhes = document.createElement('small');
-
-    detalhes.textContent =
-      'Horário: ' + (reserva.horario || 'Não informado') +
-      ' | Unidade: ' + (reserva.unidade || 'Não informada');
-
-    item.appendChild(titulo);
-    item.appendChild(detalhes);
-
-    lista.appendChild(item);
-
-  });
-
-}
-
-/* MODAIS TEMPORÁRIOS */
-
-function abrirModulo(nome) {
-
-  document.getElementById('tituloModal').textContent = nome;
-
-  document.getElementById('textoModal').textContent =
-    'O módulo ' + nome +
-    ' será conectado às funções e permissões do NEXUS Condomínio.';
-
-  document.getElementById('modalFundo')
-    .classList.add('aberto');
-
-}
-
-function fecharModal(event) {
-
-  if (
-    event &&
-    event.target !== document.getElementById('modalFundo')
-  ) {
-    return;
-  }
-
-  document.getElementById('modalFundo')
-    .classList.remove('aberto');
-
-}
-
-/* NEXUS GESTÃO */
-
-function irParaGestao() {
-
-  window.location.href = 'index.html';
-
-}
-
-/* INICIALIZAÇÃO */
-
-desenharCalendario();
-atualizarReservas();
-
+const fallback = "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=700&h=420&fit=crop";
+
+document.getElementById("spaces").innerHTML = fotos.map(([nome,id]) => {
+ const url = `https://images.unsplash.com/${id}?auto=format&fit=crop&w=700&q=80`;
+ return `
+ <article class="space">
+   <img src="${url}" alt="Imagem ilustrativa de ${nome}" loading="lazy"
+   onerror="this.src='${fallback}'">
+   <div class="space-info">
+     <div>
+       <strong>${nome}</strong><br>
+       <small>Imagem ilustrativa</small>
+     </div>
+     <span class="arrow">›</span>
+   </div>
+ </article>`;
+}).join("");
 </script>
 
-</body>
+</body> 
 </html>
+                                                                                             
