@@ -1,212 +1,677 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NEXUS Condomínio | Painel da Portaria</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEXUS Condomínio — Painel da Portaria</title>
 <style>
 :root {
-  --navy:#063d50;
-  --teal:#087e88;
-  --aqua:#e8f5f5;
-  --ink:#18333d;
-  --muted:#6b8188;
-  --line:#dce8e9;
+  --deep:#003d50;
+  --blue:#00576b;
+  --teal:#087e8b;
+  --aqua:#12c5ce;
+  --pale:#e9f8fa;
+  --ink:#153653;
 }
-*{box-sizing:border-box}
-body{margin:0;background:#f1f6f6;color:var(--ink);font-family:Arial,sans-serif}
-.topbar{min-height:76px;background:linear-gradient(110deg,#064557,#087e88);color:white;display:flex;align-items:center;justify-content:space-between;padding:12px 28px}
-.brand{display:flex;align-items:center;gap:13px}
-.logo{width:44px;height:44px;border-radius:13px;background:white;color:#075568;display:grid;place-items:center;font-weight:900;font-size:20px}
-.brand strong{font-size:20px;letter-spacing:1.4px}
-.brand small{display:block;font-size:10px;letter-spacing:2px;margin-top:3px}
-.user{font-size:13px}
-.logout{border:1px solid #ffffff80;background:#ffffff18;color:white;border-radius:9px;padding:10px 15px}
-.nav{background:white;padding:12px 22px;display:flex;gap:8px;overflow-x:auto;border-bottom:1px solid var(--line)}
-.nav a{white-space:nowrap;text-decoration:none;color:#31535c;font-size:12px;font-weight:bold;padding:11px 13px;border-radius:9px}
-.nav a:hover,.nav a:first-child{background:var(--aqua);color:var(--teal)}
-main{max-width:1600px;margin:22px auto;padding:0 22px;display:grid;grid-template-columns:255px minmax(420px,1fr) 260px;gap:18px}
-.panel,.space{background:white;border:1px solid var(--line);border-radius:15px;box-shadow:0 8px 24px #08414e15}
-.panel{padding:17px;margin-bottom:17px}
-.panel h2{font-size:15px;margin:0 0 14px;color:var(--navy)}
-.panel h2:before{content:"";display:inline-block;width:4px;height:17px;border-radius:4px;background:var(--teal);margin-right:8px;vertical-align:middle}
-.calendar-head{display:flex;justify-content:space-between;font-size:13px;font-weight:bold;margin-bottom:12px}
-.calendar-head button{border:0;background:var(--aqua);color:var(--teal);border-radius:6px;padding:5px 9px}
-.days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;font-size:11px}
-.days b{color:var(--muted);font-size:10px;padding:5px 0}
-.days span{padding:7px 0;border-radius:7px}
-.days .today{background:var(--teal);color:white;font-weight:bold}
-.event,.notice{padding:10px 0;border-bottom:1px solid var(--line);font-size:12px;line-height:1.5}
-.event b,.notice b{display:block;color:var(--navy);margin-bottom:4px}
-.event small{color:var(--muted)}
-.center-title{margin:2px 2px 14px}
-.center-title h1{font-size:22px;color:var(--navy);margin:0}
-.center-title p{font-size:12px;color:var(--muted)}
-.spaces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.space{overflow:hidden;min-width:0}
-.space img{width:100%;height:122px;display:block;object-fit:cover}
-.space-info{padding:11px 12px 13px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.space-info strong{font-size:12px;color:#17434e}
-.space-info small{font-size:10px;color:var(--muted)}
-.arrow{color:var(--teal);font-size:18px}
-.phone{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:12px}
-.phone span{color:var(--muted)}
-.footer{text-align:center;color:#82969b;font-size:10px;padding:15px}
-@media(max-width:1100px){
-main{grid-template-columns:230px minmax(0,1fr)}
-.right{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.spaces{grid-template-columns:repeat(2,minmax(0,1fr))}
+* { box-sizing:border-box; }
+html,body {
+  margin:0;
+  width:100%;
+  height:100%;
+  font-family:Arial,Helvetica,sans-serif;
 }
-@media(max-width:700px){
-.topbar{padding:12px 14px}
-.brand strong{font-size:16px}
-.user span{display:none}
-main{display:block;padding:0 12px;margin:14px auto}
-.left,.right{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.panel{padding:13px;margin-bottom:12px}
-.spaces{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.space img{height:105px}
-.center-title h1{font-size:19px}
-.nav{padding:9px 10px}
-.nav a{padding:10px;font-size:11px}
+body {
+  background:#002f40;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:auto;
 }
-@media(max-width:430px){
-.left,.right{display:block}
+.screen {
+  width:min(100vw,177.7778vh,1920px);
+  aspect-ratio:16/9;
+  max-height:100vh;
+  container-type:inline-size;
+  overflow:hidden;
+  display:grid;
+  grid-template-rows:12.7% 78.5% 8.8%;
+  background:linear-gradient(180deg,#f8ffff,#e5f7f9 80%,#d6f0f2);
+  box-shadow:0 0 28px #001c2b99;
+}
+.header {
+  display:flex;
+  align-items:center;
+  padding:0 2.7%;
+  color:white;
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(105deg,#003c50 0%,#006d7c 42%,#003d52 100%);
+  border-bottom:.42cqw solid #14c7d0;
+}
+.header:before {
+  content:"";
+  position:absolute;
+  inset:0 33% 0 11%;
+  opacity:.8;
+  background:repeating-linear-gradient(130deg,transparent 0 6%,#08a9ba 6.2% 9%,transparent 9.2% 13.5%);
+}
+.brand {
+  display:flex;
+  align-items:center;
+  gap:1.3%;
+  width:59%;
+  z-index:1;
+  white-space:nowrap;
+}
+.nx {
+  font-size:4.25cqw;
+  font-weight:900;
+  letter-spacing:-.5cqw;
+  line-height:1;
+  color:#12c6d2;
+  text-shadow:0 0 10px #12d5df80;
+}
+.brand-sep {
+  height:4.8cqw;
+  width:2px;
+  background:#13c4cd;
+  margin:0 1.5%;
+}
+.brand-name {
+  font-size:3.05cqw;
+  font-weight:800;
+  letter-spacing:.04em;
+  line-height:.9;
+}
+.brand-name small {
+  display:block;
+  font-size:1.12cqw;
+  font-weight:400;
+  letter-spacing:0;
+  margin-top:.5cqw;
+}
+.user {
+  margin-left:auto;
+  display:flex;
+  align-items:center;
+  gap:1cqw;
+  padding:0 2%;
+  height:58%;
+  border-left:2px solid #13c4cd;
+  border-right:2px solid #13c4cd;
+  z-index:1;
+  white-space:nowrap;
+}
+.user-icon { font-size:2.9cqw; }
+.user-label {
+  font-size:1.18cqw;
+  line-height:1.2;
+}
+.user-label strong {
+  display:block;
+  font-size:2cqw;
+}
+.logout {
+  border:0;
+  background:none;
+  color:#fff;
+  font-size:1.15cqw;
+  padding:1.2%;
+  z-index:1;
+  white-space:nowrap;
+  cursor:pointer;
+}
+.logout span {
+  font-size:2.35cqw;
+  vertical-align:middle;
+  margin-right:.4cqw;
+}
+.main {
+  display:grid;
+  grid-template-columns:18% 64% 18%;
+  gap:.5%;
+  padding:.7% .65% .45%;
+  min-height:0;
+}
+.side {
+  display:flex;
+  flex-direction:column;
+  gap:1.6%;
+  min-width:0;
+  min-height:0;
+}
+.panel {
+  background:#fff;
+  border:2px solid #a5e5e8;
+  border-radius:.9cqw;
+  overflow:hidden;
+  box-shadow:0 .22cqw .55cqw #0061763a;
+  min-height:0;
+}
+.panel-title {
+  height:14%;
+  min-height:30px;
+  padding:0 5%;
+  display:flex;
+  align-items:center;
+  gap:5%;
+  background:linear-gradient(100deg,#10c2ca,#006b7e 75%);
+  color:#fff;
+  font-size:1.28cqw;
+  font-weight:700;
+  white-space:nowrap;
+}
+.panel-title .ico { font-size:1.9cqw; }
+.calendar {
+  height:43%;
+  display:flex;
+  flex-direction:column;
+}
+.calendar .panel-title { height:17%; }
+.month {
+  height:14%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 4%;
+  background:#00657a;
+  color:white;
+  font-size:1.12cqw;
+  font-weight:700;
+}
+.month button {
+  border:0;
+  background:none;
+  color:#fff;
+  font-size:1.9cqw;
+  padding:0;
+}
+.week {
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  height:13%;
+  align-items:center;
+  text-align:center;
+  background:#dff7f8;
+  color:#07566c;
+  font-weight:bold;
+  font-size:1.08cqw;
+}
+.days {
+  flex:1;
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  grid-template-rows:repeat(5,1fr);
+  padding:1% 2%;
+  align-items:center;
+  text-align:center;
+}
+.days button {
+  border:0;
+  background:none;
+  color:#182f51;
+  font-size:1.12cqw;
+  width:2.1cqw;
+  height:2.1cqw;
+  justify-self:center;
+  border-radius:50%;
+}
+.days button.selected {
+  background:#087d8b;
+  color:white;
+  font-weight:bold;
+}
+.reservations {
+  height:41%;
+  display:flex;
+  flex-direction:column;
+}
+.reservations .panel-title {
+  height:17%;
+  font-size:1.02cqw;
+}
+.reservation-list {
+  padding:1% 6%;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+}
+.reservation {
+  flex:1;
+  display:flex;
+  align-items:center;
+  gap:7%;
+  border-bottom:1px solid #d5e8ea;
+  color:#152b51;
+  font-size:1.12cqw;
+  font-weight:700;
+  white-space:nowrap;
+}
+.reservation:last-child { border:0; }
+.reservation .ico {
+  font-size:2.05cqw;
+  color:#087e8b;
+  width:18%;
+  text-align:center;
+}
+.center {
+  display:flex;
+  flex-direction:column;
+  gap:1.35%;
+  min-width:0;
+  min-height:0;
+}
+.modulebar {
+  height:15%;
+  flex:0 0 15%;
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  border:2px solid #8ee4e7;
+  border-radius:.95cqw;
+  overflow:hidden;
+  background:linear-gradient(100deg,#004c63,#087e8b 50%,#00465d);
+  box-shadow:0 .22cqw .55cqw #00617635;
+}
+.module {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:5%;
+  padding:2%;
+  color:white;
+  text-decoration:none;
+  text-align:center;
+  border-right:1px solid #a5e7e888;
+  font-size:1.03cqw;
+  font-weight:700;
+  line-height:1.12;
+}
+.module:last-child { border:0; }
+.module:hover { background:#13a5b0; }
+.module .ico {
+  font-size:2.55cqw;
+  line-height:1;
+}
+.gallery {
+  flex:1;
+  min-height:0;
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  grid-template-rows:repeat(3,minmax(0,1fr));
+  gap:.85%;
+}
+.tile {
+  position:relative;
+  overflow:hidden;
+  border-radius:.9cqw;
+  background:#b9dfe1;
+  box-shadow:0 .18cqw .4cqw #003d5040;
+  min-width:0;
+  min-height:0;
+}
+.tile img {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+.tile:after {
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  height:27%;
+  background:linear-gradient(90deg,#006779f5,#00475ef5);
+}
+.tile-label {
+  position:absolute;
+  z-index:1;
+  bottom:0;
+  left:0;
+  right:0;
+  height:27%;
+  display:flex;
+  align-items:center;
+  gap:4%;
+  padding:1% 4%;
+  color:white;
+  font-size:1.08cqw;
+  font-weight:700;
+  line-height:1.05;
+}
+.tile-label .ico {
+  font-size:2.15cqw;
+  min-width:22%;
+  text-align:center;
+}
+.right .notice {
+  height:43%;
+  display:flex;
+  flex-direction:column;
+}
+.right .notice .panel-title { height:18%; }
+.notice-body {
+  padding:5%;
+  color:#182f55;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+}
+.notice-body h3 {
+  margin:0 0 5%;
+  font-size:1.12cqw;
+  color:#007487;
+}
+.notice-body p {
+  margin:0;
+  font-size:1.08cqw;
+  line-height:1.48;
+}
+.notice-date {
+  margin-top:auto;
+  padding-top:4%;
+  border-top:1px solid #b9dfe1;
+  font-size:1.08cqw;
+  display:flex;
+  align-items:center;
+  gap:7%;
+  font-weight:700;
+}
+.notice-date span {
+  font-size:1.8cqw;
+  color:#078596;
+}
+.right .phones {
+  height:49%;
+  display:flex;
+  flex-direction:column;
+}
+.right .phones .panel-title { height:16%; }
+.phone-list {
+  padding:1% 5%;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+}
+.phone {
+  flex:1;
+  display:flex;
+  align-items:center;
+  gap:7%;
+  border-bottom:1px solid #d2e5e7;
+  color:#152b51;
+  font-size:1.12cqw;
+  font-weight:700;
+  line-height:1.3;
+}
+.phone:last-child { border:0; }
+.phone .ico {
+  font-size:2.05cqw;
+  color:#087e8b;
+}
+.footer {
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:2.5%;
+  color:#fff;
+  font-size:1.5cqw;
+  white-space:nowrap;
+  overflow:hidden;
+  background:linear-gradient(180deg,#12c6cf 0%,#007c91 24%,#00445a 70%,#003648 100%);
+  clip-path:polygon(0 12%,12% 42%,28% 57%,50% 61%,72% 57%,88% 42%,100% 12%,100% 100%,0 100%);
+}
+.footer:before,.footer:after {
+  content:"";
+  height:3px;
+  width:16%;
+  background:#d8ffff;
+  box-shadow:0 0 5px #fff;
 }
 </style>
 </head>
 <body>
+<div class="screen">
 
-<header class="topbar">
+<header class="header">
   <div class="brand">
-    <div class="logo">NX</div>
-    <div>
-      <strong>NEXUS</strong>
-      <small>CONDOMÍNIO • PORTARIA</small>
+    <div class="nx">NX</div>
+    <div class="brand-sep"></div>
+    <div class="brand-name">
+      NEXUS
+      <small>Condomínio · Gestão Operacional</small>
     </div>
   </div>
+
   <div class="user">
-    <span>Funcionário: <b>Nome do funcionário</b></span>
-    <button class="logout" onclick="alert('A função de sair será conectada ao login.')">Sair ↗</button>
+    <span class="user-icon">♟</span>
+    <div class="user-label">
+      Identificação:
+      <strong>Portaria</strong>
+    </div>
   </div>
+
+  <button class="logout" onclick="alert('A saída será ligada à autenticação na etapa de integração.')">
+    <span>⇥</span> Sair
+  </button>
 </header>
 
-<nav class="nav">
-  <a href="#">Visão Geral</a>
-  <a href="#">Unidades</a>
-  <a href="#">Autorizações</a>
-  <a href="#">Acesso+</a>
-  <a href="#">Veículos</a>
-  <a href="#">Encomendas Portaria</a>
-  <a href="#">Encomendas Central</a>
-  <a href="#">Vagas de Garagem</a>
-</nav>
+<main class="main">
 
-<main>
-  <aside class="left">
-    <section class="panel">
-      <h2>Calendário</h2>
-      <div class="calendar-head">
-        <button>‹</button>
+  <aside class="side">
+    <section class="panel calendar">
+      <div class="panel-title">
+        <span class="ico">▦</span>Calendário
+      </div>
+
+      <div class="month">
+        <button>❮</button>
         <span>Dezembro 2026</span>
-        <button>›</button>
+        <button>❯</button>
       </div>
-      <div class="days">
-        <b>DOM</b><b>SEG</b><b>TER</b><b>QUA</b><b>QUI</b><b>SEX</b><b>SÁB</b>
-        <span>29</span><span>30</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>
-        <span>6</span><span>7</span><span class="today">8</span><span>9</span><span>10</span><span>11</span><span>12</span>
-        <span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span>
-        <span>20</span><span>21</span><span>22</span><span>23</span><span>24</span><span>25</span><span>26</span>
-        <span>27</span><span>28</span><span>29</span><span>30</span><span>31</span><span>1</span><span>2</span>
+
+      <div class="week">
+        <span>D</span><span>S</span><span>T</span>
+        <span>Q</span><span>Q</span><span>S</span><span>S</span>
       </div>
+
+      <div class="days" id="days"></div>
     </section>
 
-    <section class="panel">
-      <h2>Reservas do dia</h2>
-      <div class="event">
-        <b>Nenhuma reserva cadastrada</b>
-        <small>As reservas confirmadas aparecerão aqui.</small>
+    <section class="panel reservations">
+      <div class="panel-title">
+        <span class="ico">▦</span>
+        Reservas do dia (18/12/2026)
+      </div>
+
+      <div class="reservation-list">
+        <div class="reservation"><span class="ico">♟</span>Salão de Festas D</div>
+        <div class="reservation"><span class="ico">♨</span>Lava-jato</div>
+        <div class="reservation"><span class="ico">◉</span>Quadra</div>
+        <div class="reservation"><span class="ico">♨</span>Churrasqueira</div>
       </div>
     </section>
   </aside>
 
-  <section class="middle">
-    <div class="center-title">
-      <h1>Espaços do condomínio</h1>
-      <p>Consulte visualmente as áreas e espaços disponíveis</p>
-    </div>
-    <div class="spaces" id="spaces"></div>
+  <section class="center">
+
+    <nav class="modulebar">
+      <a class="module" href="#" onclick="modulo('Unidades');return false">
+        <span class="ico">⌂</span>Unidades
+      </a>
+      <a class="module" href="#" onclick="modulo('Autorização');return false">
+        <span class="ico">⬟</span>Autorização
+      </a>
+      <a class="module" href="#" onclick="modulo('Acesso +');return false">
+        <span class="ico">◧</span>Acesso +
+      </a>
+      <a class="module" href="#" onclick="modulo('Veículos');return false">
+        <span class="ico">🚘</span>Veículos
+      </a>
+      <a class="module" href="#" onclick="modulo('Encomenda Portaria');return false">
+        <span class="ico">⬡</span>Encomenda<br>Portaria
+      </a>
+      <a class="module" href="#" onclick="modulo('Encomenda Central');return false">
+        <span class="ico">⬡</span>Encomenda<br>Central
+      </a>
+      <a class="module" href="#" onclick="modulo('Vagas de garagem');return false">
+        <span class="ico">🚗</span>Vagas de<br>garagem
+      </a>
+    </nav>
+
+    <section class="gallery">
+
+      <article class="tile">
+        <img src="https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&w=600&q=85" alt="Lava-jato ilustrativo">
+        <div class="tile-label"><span class="ico">🚘</span>Lava-jato</div>
+      </article>
+
+      <article class="tile">
+        <img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=600&q=85" alt="Espaço Mulher ilustrativo">
+        <div class="tile-label"><span class="ico">♟</span>Espaço<br>Mulher</div>
+      </article>
+
+      <article class="tile">
+        <img src="https://images.unsplash.com/photo-1600585154340-be6161a56c0a?auto=format&fit=crop&w=600&q=85" alt="Salão de Jogos ilustrativo">
+        <div class="tile-label"><span class="ico">🎮</span>Salão de<br>Jogos</div>
+      </article>
+
+      <article class="tile">
+        <img src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=600&q=85" alt="Espaço de Leitura ilustrativo">
+        <div class="tile-label"><span class="ico">▤</span>Espaço<br>Leitura</div>
+      </article>
+
+      <article class="tile">
+        <img src="https://images.unsplash.com/photo-1524368535928-5b5e00ddc76b?auto=format&fit=crop&w=600&q=85" alt="Garage Band ilustrativo">
+        <div class="tile-label"><span class="ico">♫</span>Garage<br>Band</div>
+      </article>
+
+      <article class="tile">
+        <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=600&q=85" alt="Espaço Gourmet ilustrativo">
+        <div class="tile-label"><span class="ico">♨</span>Espaço<br>Gourmet</div>
+      </article>
+
+      <article class="tile">
+        <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=600&q=85" alt="Salão de Festas B ilustrativo">
+        <div class="tile-label"><span class="ico">♟</span>Salão de<br>Festas B</div>
+      </article>
+
+      <article class="tile">
+        <img src="https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=600&q=85" alt="Salão de Festas D ilustrativo">
+        <div class="tile-label"><span class="ico">♟</span>Salão de<br>Festas D</div>
+      </article>
+
+      <article class="tile">
+        <img src="https://images.unsplash.com/photo-1564429238817-393bd4286b2d?auto=format&fit=crop&w=600&q=85" alt="Brinquedoteca ilustrativa">
+        <div class="tile-label"><span class="ico">🧸</span>Brinquedoteca</div>
+      </article>
+
+      <article class="tile">
+        <img src="https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?auto=format&fit=crop&w=600&q=85" alt="SPA ilustrativo">
+        <div class="tile-label"><span class="ico">♧</span>SPA</div>
+      </article>
+
+      <article class="tile">
+        <img src="https://images.unsplash.com/photo-1459865264687-595d652de67e?auto=format&fit=crop&w=600&q=85" alt="Campo ilustrativo">
+        <div class="tile-label"><span class="ico">⚽</span>Campo</div>
+      </article>
+
+      <article class="tile">
+        <img src="https://images.unsplash.com/photo-1554068865-24cecd4e34b8?auto=format&fit=crop&w=600&q=85" alt="Quadra ilustrativa">
+        <div class="tile-label"><span class="ico">🎾</span>Quadra</div>
+      </article>
+
+      <article class="tile">
+        <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=600&q=85" alt="Academia ilustrativa">
+        <div class="tile-label"><span class="ico">▰</span>Academia</div>
+      </article>
+
+      <article class="tile">
+        <img src="https://images.unsplash.com/photo-1572331165267-854da2b10ccc?auto=format&fit=crop&w=600&q=85" alt="Piscina ilustrativa">
+        <div class="tile-label"><span class="ico">♨</span>Piscina</div>
+      </article>
+
+      <article class="tile">
+        <img src="https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=600&q=85" alt="Churrasqueira ilustrativa">
+        <div class="tile-label"><span class="ico">♨</span>Churrasqueira</div>
+      </article>
+
+    </section>
   </section>
 
-  <aside class="right">
-    <section class="panel">
-      <h2>Avisos</h2>
-      <div class="notice">
-        <b>Comunicados da Administração</b>
-        Os avisos importantes do condomínio serão exibidos neste espaço.
+  <aside class="side right">
+
+    <section class="panel notice">
+      <div class="panel-title">
+        <span class="ico">◀</span>Avisos
+        <span style="margin-left:auto">ⓧ</span>
       </div>
-      <div class="notice">
-        <b>Orientações da Portaria</b>
-        Consulte aqui os comunicados operacionais e atualizações.
-      </div>
-      <div class="notice">
-        <b>Informação</b>
-        Conteúdo demonstrativo para visualização do painel.
+
+      <div class="notice-body">
+        <h3>Manutenção Preventiva</h3>
+        <p>
+          Informamos que haverá manutenção preventiva no sistema
+          de elevadores dia 20/12, das 08h às 12h.
+        </p>
+        <div class="notice-date">
+          <span>▦</span>18/12/2026
+        </div>
       </div>
     </section>
 
-    <section class="panel">
-      <h2>Telefones úteis</h2>
-      <div class="phone"><b>Portaria</b><span>A cadastrar</span></div>
-      <div class="phone"><b>Administração</b><span>A cadastrar</span></div>
-      <div class="phone"><b>Manutenção</b><span>A cadastrar</span></div>
-      <div class="phone"><b>Emergência</b><span>192 / 193 / 190</span></div>
+    <section class="panel phones">
+      <div class="panel-title">
+        <span class="ico">☎</span>Telefones Úteis
+      </div>
+
+      <div class="phone-list">
+        <div class="phone"><span class="ico">☎</span><span>Portaria<br>00000000</span></div>
+        <div class="phone"><span class="ico">☎</span><span>Administração<br>00000000</span></div>
+        <div class="phone"><span class="ico">☎</span><span>Manutenção<br>00000000</span></div>
+        <div class="phone"><span class="ico">☎</span><span>Emergência<br>00000000</span></div>
+      </div>
     </section>
+
   </aside>
 </main>
 
-<div class="footer">
-  NEXUS Gestão • Painel ilustrativo da Portaria • Fotografias meramente ilustrativas
+<footer class="footer">
+  NEXUS Condomínio · Gestão Operacional
+</footer>
+
 </div>
 
 <script>
-const fotos = [
- ["Lava-jato","photo-1607860108855-64acf2078ed9"],
- ["Espaço Mulher","photo-1521737711867-e3b97375f902"],
- ["Salão de Jogos","photo-1600585154340-be6161a56a0c"],
- ["Espaço de Leitura","photo-1507842217343-583bb7270b66"],
- ["Garage Band","photo-1524368535928-5b5e00ddc76b"],
- ["Espaço Gourmet","photo-1556911220-e15b29be8c8f"],
- ["Salão de Festas B","photo-1519167758481-83f550bb49b3"],
- ["Salão de Festas D","photo-1511795409834-ef04bbd61622"],
- ["Brinquedoteca","photo-1564429238817-393bd4286b2d"],
- ["SPA","photo-1540555700478-4be289fbecef"],
- ["Campo","photo-1500315331616-db4f707c24d9"],
- ["Quadra","photo-1554068865-24cecd4e34b8"],
- ["Academia","photo-1534438327276-14e5300c3a48"],
- ["Piscina","photo-1576013551627-0cc20b96c2a7"],
- ["Churrasqueira","photo-1600896781765-9d1c3c5e6b2b"]
-];
+const dias = document.getElementById('days');
+const offset = new Date(2026,11,1).getDay();
 
-const fallback = "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=700&h=420&fit=crop";
+for(let i=0;i<offset;i++) {
+  dias.appendChild(document.createElement('span'));
+}
 
-document.getElementById("spaces").innerHTML = fotos.map(([nome,id]) => {
- const url = `https://images.unsplash.com/${id}?auto=format&fit=crop&w=700&q=80`;
- return `
- <article class="space">
-   <img src="${url}" alt="Imagem ilustrativa de ${nome}" loading="lazy"
-   onerror="this.src='${fallback}'">
-   <div class="space-info">
-     <div>
-       <strong>${nome}</strong><br>
-       <small>Imagem ilustrativa</small>
-     </div>
-     <span class="arrow">›</span>
-   </div>
- </article>`;
-}).join("");
+for(let n=1;n<=31;n++) {
+  const b=document.createElement('button');
+  b.textContent=n;
+
+  if(n===18) b.className='selected';
+
+  b.addEventListener('click',()=>{
+    dias.querySelectorAll('button').forEach(x=>x.classList.remove('selected'));
+    b.classList.add('selected');
+  });
+
+  dias.appendChild(b);
+}
+
+function modulo(nome) {
+  alert('O módulo '+nome+' será conectado às funcionalidades reais na próxima etapa.');
+}
 </script>
-
-</body> 
-</html>
-                                                                                             
+</body>
+  </html>
+    
